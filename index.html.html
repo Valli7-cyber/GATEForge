@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GATEForge — GATE 2027 PYQ Studio & Mock Test Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <!-- JSZip & PDF.js for Admin Feeder (Step 2) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .option-card { transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1); }
+    .option-card:not(:disabled):hover { transform: translateY(-1px); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-[#FBF9F6] dark:bg-slate-950 text-[#202A25] dark:text-slate-100 font-sans antialiased selection:bg-[#0F6E67] selection:text-white">
+
+  <div class="min-h-screen flex">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleLeftSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ==================== LEFT VERTICAL NAVIGATION SIDEBAR ==================== -->
+    <aside id="left-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-[#E6E2DA] dark:border-slate-800 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div class="flex flex-col min-h-0 flex-1">
+        <!-- Brand Header -->
+        <div class="px-4 py-4 border-b border-[#E6E2DA] dark:border-slate-800 flex items-center justify-between">
+          <button onclick="handleBrandLogoClick()" class="flex items-center gap-2.5 text-left select-none">
+            <span class="w-9 h-9 rounded-xl bg-[#0F6E67] text-white font-mono font-extrabold text-sm flex items-center justify-center shadow-xs">GF</span>
+            <div>
+              <div class="font-extrabold text-sm tracking-tight text-[#202A25] dark:text-white leading-none">GATEForge</div>
+              <div class="text-[10px] font-mono font-bold text-[#E8623D] uppercase tracking-wider mt-1">GATE 2027 Studio</div>
+            </div>
+          </button>
+          <button onclick="toggleLeftSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-[#667066] hover:bg-[#FBF9F6]">✕</button>
+        </div>
+
+        <!-- Scrollable Branch & Common Courses Nav -->
+        <div class="flex-1 overflow-y-auto px-3 py-3 space-y-5">
+          <div>
+            <div class="px-2.5 mb-2 flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#667066] dark:text-slate-400">GATE Branches</span>
+              <span id="sidebar-live-count-badge" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#E3F0EE] dark:bg-teal-950 text-[#0F6E67] dark:text-teal-300">13 Qs</span>
+            </div>
+            <div id="sidebar-branch-list" class="space-y-1"></div>
+          </div>
+
+          <div>
+            <div class="px-2.5 mb-2 text-[10px] font-extrabold uppercase tracking-wider text-[#667066] dark:text-slate-400">Common Papers</div>
+            <div class="space-y-1">
+              <button id="nav-btn-MATH" onclick="navigateSection('branch', 'MATH')" class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#202A25] dark:text-slate-300 hover:bg-[#FBF9F6] dark:hover:bg-slate-800 transition">
+                <span class="w-8 h-6 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-extrabold flex items-center justify-center shrink-0">EM</span>
+                <span class="truncate">Engg. Mathematics</span>
+              </button>
+              <button id="nav-btn-GA" onclick="navigateSection('branch', 'GA')" class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#202A25] dark:text-slate-300 hover:bg-[#FBF9F6] dark:hover:bg-slate-800 transition">
+                <span class="w-8 h-6 rounded-md bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300 font-mono text-[10px] font-extrabold flex items-center justify-center shrink-0">GA</span>
+                <span class="truncate">General Aptitude</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="px-2.5 mb-2 text-[10px] font-extrabold uppercase tracking-wider text-[#667066] dark:text-slate-400">Revision</div>
+            <button id="nav-btn-BOOKMARKS" onclick="navigateSection('bookmarks')" class="sidebar-nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#202A25] dark:text-slate-300 hover:bg-[#FBF9F6] dark:hover:bg-slate-800 transition">
+              <span class="flex items-center gap-2.5">
+                <span class="text-amber-500 text-sm">★</span>
+                <span>My Bookmarks</span>
+              </span>
+              <span id="sidebar-bookmark-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#FBF9F6] dark:bg-slate-800 border border-[#E6E2DA] dark:border-slate-700">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pinned Bottom Actions -->
+      <div class="p-3 border-t border-[#E6E2DA] dark:border-slate-800 space-y-1 bg-[#FBF9F6]/60 dark:bg-slate-900">
+        <button id="nav-btn-SETTINGS" onclick="navigateSection('settings')" class="sidebar-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#202A25] dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition">
+          <span>⚙️</span>
+          <span>Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-[#E6E2DA] dark:border-slate-800 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleLeftSidebar()" aria-label="Open menu" class="lg:hidden p-2 rounded-xl border border-[#E6E2DA] dark:border-slate-700 text-[#202A25] dark:text-slate-200">
+            ☰
+          </button>
+          <h2 id="topbar-title" class="text-sm sm:text-base font-extrabold text-[#202A25] dark:text-white truncate">GATE CE · Civil Engineering</h2>
+        </div>
+
+        <!-- Global Actions (Dashboard) -->
+        <div id="header-global-actions" class="flex items-center gap-2">
+          <button onclick="shuffleAndToast()" title="Shuffle Question Order" class="px-3 py-1.5 rounded-xl bg-[#FBF9F6] dark:bg-slate-800 border border-[#E6E2DA] dark:border-slate-700 text-xs font-bold hover:border-[#0F6E67] transition">
+            🔀 <span class="hidden sm:inline">Shuffle Order</span>
+          </button>
+          <button onclick="toggleDarkMode()" aria-label="Toggle theme" class="p-2 rounded-xl bg-[#FBF9F6] dark:bg-slate-800 border border-[#E6E2DA] dark:border-slate-700 text-xs">
+            <span id="theme-icon-sun" class="hidden">☀️</span>
+            <span id="theme-icon-moon">🌙</span>
+          </button>
+        </div>
+
+        <!-- Active Session Info (Practice / Mock Test) -->
+        <div id="header-session-info" class="hidden items-center gap-2 sm:gap-3">
+          <span id="header-mode-badge" class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-[#E3F0EE] text-[#0F6E67]">PRACTICE MODE</span>
+          <div id="header-timer-badge" class="hidden items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs sm:text-sm font-bold">
+            <span>⏱</span>
+            <span id="timer-display">30:00</span>
+          </div>
+          <button id="header-finish-btn" onclick="confirmFinishSession()" class="px-3.5 py-1.5 rounded-xl bg-[#E8623D] hover:bg-[#d45330] text-white text-xs font-extrabold shadow-xs transition">
+            End Practice
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Views Container -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+
+        <!-- ==================== VIEW 1: BRANCH DASHBOARD & MODE LAUNCHER ==================== -->
+        <section id="view-branch" class="space-y-6">
+          <!-- Hero Banner -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span id="branch-code-pill" class="px-3 py-1 rounded-full bg-[#E3F0EE] dark:bg-teal-950 text-[#0F6E67] dark:text-teal-300 font-mono text-xs font-extrabold">GATE CE</span>
+              <span id="branch-stats-pill" class="text-xs font-semibold text-[#667066] dark:text-slate-400">2,800+ PYQs · 2001–2026</span>
+            </div>
+            <h1 id="branch-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#202A25] dark:text-white">Civil Engineering PYQ Studio</h1>
+            <p id="branch-sub" class="text-sm text-[#667066] dark:text-slate-400 mt-2 max-w-3xl leading-relaxed">
+              Practice topic-wise, subject-wise, or year-wise GATE questions with on-demand Reveal Answer, or simulate a timed GATE Mock Test.
+            </p>
+          </div>
+
+          <!-- Step 1: Choose Practice Mode vs Mock Test Mode -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="mode-card-practice" onclick="selectMode('practice')" class="mode-card active-practice group text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#0F6E67] shadow-sm transition-all cursor-pointer relative">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-10 h-10 rounded-xl bg-[#E3F0EE] dark:bg-teal-950 text-[#0F6E67] dark:text-teal-300 flex items-center justify-center text-lg">👁</span>
+                <span id="practice-selected-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#0F6E67] text-white">SELECTED</span>
+              </div>
+              <h3 class="text-base font-extrabold text-[#202A25] dark:text-white">Practice Mode (With Reveal Answer)</h3>
+              <p class="text-xs text-[#667066] dark:text-slate-400 mt-1.5 leading-relaxed">
+                Select an option freely without spoilers. The answer and step-by-step worked solution stay hidden until you click <strong>“Reveal Answer”</strong>.
+              </p>
+            </div>
+
+            <div id="mode-card-test" onclick="selectMode('test')" class="mode-card group text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#E6E2DA] dark:border-slate-800 hover:border-[#E8623D] shadow-xs transition-all cursor-pointer relative">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-10 h-10 rounded-xl bg-[#FBE7E0] dark:bg-orange-950 text-[#E8623D] flex items-center justify-center text-lg">🎯</span>
+                <span id="test-selected-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E8623D] text-white">SELECTED</span>
+              </div>
+              <h3 class="text-base font-extrabold text-[#202A25] dark:text-white">GATE Mock Test Mode</h3>
+              <p class="text-xs text-[#667066] dark:text-slate-400 mt-1.5 leading-relaxed">
+                Exam-condition simulation with live countdown timer, official GATE negative marking (+1/-0.33, +2/-0.66), and a full post-test Scorecard with Reveal Answers.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 2: Configure Question Set -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2DA] dark:border-slate-800 pb-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-[#202A25] dark:text-white">Configure Question Set</h3>
+                <p class="text-xs text-[#667066] dark:text-slate-400">Questions are automatically randomized on every attempt.</p>
+              </div>
+              <div class="inline-flex p-1 rounded-xl bg-[#FBF9F6] dark:bg-slate-800 border border-[#E6E2DA] dark:border-slate-700">
+                <button id="track-btn-topic" onclick="setStudyTrack('topic')" class="track-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-[#0F6E67] shadow-xs transition">Topic-wise</button>
+                <button id="track-btn-subject" onclick="setStudyTrack('subject')" class="track-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#667066] transition">Subject-wise</button>
+                <button id="track-btn-year" onclick="setStudyTrack('year')" class="track-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#667066] transition">Year-wise</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-[#667066] dark:text-slate-400 mb-1.5">Subject / Module</label>
+                <select id="config-subject" onchange="updateAvailableCount()" class="w-full rounded-xl border border-[#E6E2DA] dark:border-slate-700 bg-[#FBF9F6] dark:bg-slate-800 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#0F6E67]"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#667066] dark:text-slate-400 mb-1.5">Question Format</label>
+                <select id="config-qtype" onchange="updateAvailableCount()" class="w-full rounded-xl border border-[#E6E2DA] dark:border-slate-700 bg-[#FBF9F6] dark:bg-slate-800 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#0F6E67]">
+                  <option value="ALL">All Types (MCQ, MSQ, NAT)</option>
+                  <option value="MCQ">MCQ (Single Choice)</option>
+                  <option value="MSQ">MSQ (Multiple Select)</option>
+                  <option value="NAT">NAT (Numerical Answer)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#667066] dark:text-slate-400 mb-1.5">Number of Questions</label>
+                <select id="config-count" onchange="updateAvailableCount()" class="w-full rounded-xl border border-[#E6E2DA] dark:border-slate-700 bg-[#FBF9F6] dark:bg-slate-800 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#0F6E67]">
+                  <option value="5">5 Questions (Quick Sprint)</option>
+                  <option value="10" selected>10 Questions (Standard)</option>
+                  <option value="25">25 Questions (Subject Test)</option>
+                  <option value="65">65 Questions (Full GATE Paper)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="matching-count-pill" class="px-3 py-1.5 rounded-lg bg-[#E3F0EE] dark:bg-teal-950 text-[#0F6E67] dark:text-teal-300 font-mono text-xs font-bold">4 Questions Ready</span>
+                <span id="test-duration-pill" class="hidden items-center px-3 py-1.5 rounded-lg bg-[#FBE7E0] text-[#E8623D] font-mono text-xs font-bold">⏱ Duration: 30 Mins</span>
+              </div>
+              <button onclick="startSession()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0F6E67] hover:bg-[#0B4F4A] text-white text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+                <span id="start-btn-label">Start Practice Session</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: ACTIVE WORKSPACE (PRACTICE & MOCK TEST) ==================== -->
+        <section id="view-workspace" class="hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Question Card (8 cols) -->
+            <div class="lg:col-span-8 space-y-4">
+              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-5 sm:p-7 shadow-xs space-y-5">
+                <!-- Question Header -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E6E2DA] dark:border-slate-800">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="q-counter" class="text-xs font-extrabold uppercase tracking-wider text-[#202A25] dark:text-white">Question 1 of 10</span>
+                    <div id="q-meta-badges" class="flex flex-wrap items-center gap-1.5">
+                      <span id="q-type-badge" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-extrabold">MCQ</span>
+                      <span id="q-subject-badge" class="px-2 py-0.5 rounded bg-[#E3F0EE] dark:bg-teal-950 text-[#0F6E67] dark:text-teal-300 text-[11px] font-bold">Subject</span>
+                      <span id="q-year-badge" class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-mono text-[11px] font-bold">GATE 2024</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span id="q-marks-positive" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[11px] font-extrabold">+2 Marks</span>
+                    <span id="q-marks-negative" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-mono text-[11px] font-extrabold">-0.66 Neg</span>
+                    <button id="bookmark-btn" onclick="toggleCurrentBookmark()" title="Bookmark Question" class="p-2 rounded-lg border border-[#E6E2DA] dark:border-slate-700 text-[#667066] hover:text-amber-500 transition">
+                      <svg id="bookmark-icon" class="w-4 h-4" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Question Statement -->
+                <div id="q-text" class="text-sm sm:text-base text-[#202A25] dark:text-slate-100 leading-relaxed space-y-3"></div>
+
+                <!-- Question Diagrams (if any) -->
+                <div id="q-diagrams-container" class="hidden grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                <!-- MCQ / MSQ Options -->
+                <div id="q-options-container" class="space-y-3 pt-1"></div>
+
+                <!-- NAT Numerical Input -->
+                <div id="q-nat-container" class="hidden pt-2 space-y-2">
+                  <label class="block text-xs font-extrabold uppercase tracking-wider text-[#667066]">Enter Numerical Answer (NAT)</label>
+                  <input id="nat-input" type="number" step="any" oninput="handleNatInput(this.value)" placeholder="Type your numerical value (e.g., 36.48)" class="w-full sm:w-72 rounded-xl border-2 border-[#E6E2DA] dark:border-slate-700 bg-[#FBF9F6] dark:bg-slate-800 px-4 py-3 font-mono text-base font-bold focus:outline-none focus:border-[#0F6E67]" />
+                  <p id="nat-key-hint" class="text-xs text-[#667066]">No negative marks for NAT questions. Click “Reveal Answer” when ready.</p>
+                </div>
+
+                <!-- PRACTICE MODE: ON-DEMAND REVEAL ANSWER BAR -->
+                <div id="practice-reveal-bar" class="pt-4 border-t border-[#E6E2DA] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <span id="practice-selection-status" class="text-xs font-medium text-[#667066] dark:text-slate-400">
+                    Select an option above — answer stays hidden until you click Reveal.
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <button onclick="clearCurrentResponse()" class="px-3.5 py-2.5 rounded-xl border border-[#E6E2DA] dark:border-slate-700 text-xs font-bold text-[#667066] hover:text-[#202A25] transition">
+                      Clear
+                    </button>
+                    <button id="reveal-answer-btn" onclick="revealCurrentAnswer()" class="px-5 py-2.5 rounded-xl bg-[#0F6E67] hover:bg-[#0B4F4A] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-2">
+                      <span>👁 Reveal Answer</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- MOCK TEST MODE: EXAM ACTION BAR (NO REVEAL BUTTONS) -->
+                <div id="test-action-bar" class="hidden pt-4 border-t border-[#E6E2DA] dark:border-slate-800 flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2">
+                    <button onclick="clearCurrentResponse()" class="px-3.5 py-2.5 rounded-xl border border-[#E6E2DA] dark:border-slate-700 text-xs font-bold text-[#667066] hover:text-[#202A25] transition">
+                      Clear Response
+                    </button>
+                    <button onclick="markForReviewAndNext()" class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+                      Mark for Review & Next
+                    </button>
+                  </div>
+                  <button onclick="saveAndNext()" class="px-5 py-2.5 rounded-xl bg-[#0F6E67] hover:bg-[#0B4F4A] text-white text-xs font-extrabold shadow-xs transition">
+                    Save & Next →
+                  </button>
+                </div>
+
+                <!-- Prev / Next Footer Navigation -->
+                <div class="pt-3 border-t border-[#E6E2DA] dark:border-slate-800 flex items-center justify-between">
+                  <button id="prev-q-btn" onclick="prevQuestion()" class="px-4 py-2 rounded-xl bg-[#FBF9F6] dark:bg-slate-800 border border-[#E6E2DA] dark:border-slate-700 text-xs font-bold disabled:opacity-40 transition">
+                    ← Previous
+                  </button>
+                  <button onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-[#FBF9F6] dark:bg-slate-800 border border-[#E6E2DA] dark:border-slate-700 text-xs font-bold hover:border-[#0F6E67] transition">
+                    Next →
+                  </button>
+                </div>
+              </div>
+
+              <!-- WORKED SOLUTION DRAWER (ONLY SHOWN AFTER CLICKING REVEAL IN PRACTICE MODE) -->
+              <div id="solution-drawer" class="hidden rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#0F6E67]/40 p-5 sm:p-6 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6E2DA] dark:border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span id="solution-verdict-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white">✓ Correct</span>
+                    <span class="text-xs font-bold text-[#667066]">Official Answer: <strong id="solution-key-text" class="font-mono text-[#202A25] dark:text-white">A</strong></span>
+                  </div>
+                  <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#0F6E67]">Detailed Solution</span>
+                </div>
+                <div id="solution-body" class="text-xs sm:text-sm text-[#202A25] dark:text-slate-200 leading-relaxed space-y-2"></div>
+              </div>
+            </div>
+
+            <!-- Question Palette Sidebar (4 cols) -->
+            <div class="lg:col-span-4 rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-5 shadow-xs space-y-4 lg:sticky lg:top-20">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#202A25] dark:text-white">Question Palette</h4>
+                <span id="palette-summary" class="text-xs font-mono font-bold text-[#0F6E67]">0/10 Answered</span>
+              </div>
+              <div id="palette-grid" class="grid grid-cols-5 gap-2"></div>
+              <div id="palette-legend" class="pt-3 border-t border-[#E6E2DA] dark:border-slate-800 grid grid-cols-2 gap-2 text-[11px] text-[#667066] dark:text-slate-400"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: POST-TEST SCORECARD & ANSWER REVIEW ==================== -->
+        <section id="view-results" class="hidden space-y-6">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div>
+                <span class="px-2.5 py-1 rounded-md bg-[#E3F0EE] text-[#0F6E67] font-mono text-xs font-extrabold uppercase">Performance Scorecard</span>
+                <h2 class="text-2xl font-extrabold text-[#202A25] dark:text-white mt-2">Session Evaluation Summary</h2>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="startSession()" class="px-4 py-2.5 rounded-xl bg-[#0F6E67] hover:bg-[#0B4F4A] text-white text-xs font-extrabold transition">
+                  ↻ Re-attempt (New Shuffle)
+                </button>
+                <button onclick="navigateSection('branch', state.activeBranch)" class="px-4 py-2.5 rounded-xl border border-[#E6E2DA] dark:border-slate-700 text-xs font-bold hover:border-[#0F6E67] transition">
+                  Back to Branch
+                </button>
+              </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl bg-[#FBF9F6] dark:bg-slate-800/70 border border-[#E6E2DA] dark:border-slate-700">
+                <div class="text-xs font-bold text-[#667066]">Total GATE Score</div>
+                <div id="result-score" class="text-2xl font-mono font-extrabold text-[#0F6E67] mt-1">0.00 / 20</div>
+                <div id="result-marks-breakdown" class="text-xs text-[#667066] mt-1">+0.00 positive · -0.00 negative</div>
+              </div>
+              <div class="p-4 rounded-xl bg-[#FBF9F6] dark:bg-slate-800/70 border border-[#E6E2DA] dark:border-slate-700">
+                <div class="text-xs font-bold text-[#667066]">Accuracy & Breakdown</div>
+                <div id="result-accuracy" class="text-2xl font-mono font-extrabold text-[#202A25] dark:text-white mt-1">0%</div>
+                <div id="result-counts-summary" class="text-xs text-[#667066] mt-1">0 Correct · 0 Wrong · 0 Unattempted</div>
+              </div>
+              <div class="p-4 rounded-xl bg-[#FBF9F6] dark:bg-slate-800/70 border border-[#E6E2DA] dark:border-slate-700">
+                <div class="text-xs font-bold text-[#667066]">Time Taken</div>
+                <div id="result-time-taken" class="text-2xl font-mono font-extrabold text-[#E8623D] mt-1">0m 0s</div>
+                <div class="text-xs text-[#667066] mt-1">Official GATE marking applied</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter & Bulk Reveal Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              <button id="filter-btn-ALL" onclick="filterResults('ALL')" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#0F6E67] text-white">All Questions</button>
+              <button id="filter-btn-CORRECT" onclick="filterResults('CORRECT')" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF9F6] border border-[#E6E2DA] text-[#667066]">✓ Correct</button>
+              <button id="filter-btn-INCORRECT" onclick="filterResults('INCORRECT')" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF9F6] border border-[#E6E2DA] text-[#667066]">✕ Incorrect</button>
+              <button id="filter-btn-UNATTEMPTED" onclick="filterResults('UNATTEMPTED')" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF9F6] border border-[#E6E2DA] text-[#667066]">Unattempted</button>
+            </div>
+            <button id="reveal-all-results-btn" onclick="toggleAllResultSolutions()" class="px-4 py-2 rounded-xl bg-[#202A25] text-white text-xs font-extrabold hover:opacity-90 transition">
+              Reveal All Answers & Solutions
+            </button>
+          </div>
+
+          <!-- Per-Question Review Cards -->
+          <div id="results-review-list" class="space-y-4"></div>
+        </section>
+
+        <!-- ==================== VIEW 4: BOOKMARKS ==================== -->
+        <section id="view-bookmarks" class="hidden space-y-5">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-[#202A25] dark:text-white">★ Saved Bookmarked Questions</h2>
+              <p class="text-xs text-[#667066] mt-1">Review tricky PYQs you starred during practice sessions.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="bookmarks-count-label" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 font-mono text-xs font-bold">0 Saved</span>
+              <button onclick="practiceAllBookmarks()" class="px-4 py-2.5 rounded-xl bg-[#0F6E67] text-white text-xs font-extrabold hover:bg-[#0B4F4A] transition">
+                Practice All Bookmarks →
+              </button>
+            </div>
+          </div>
+          <div id="bookmarks-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== VIEW 5: SETTINGS ==================== -->
+        <section id="view-settings" class="hidden space-y-5">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-6 space-y-6">
+            <div>
+              <h2 class="text-xl font-extrabold text-[#202A25] dark:text-white">Studio Settings & Preferences</h2>
+              <p class="text-xs text-[#667066] mt-1">Customize your default branch, exam timer presets, and study interface.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-xs font-bold text-[#667066] mb-1.5">Default GATE Branch on Startup</label>
+                <select id="setting-default-branch" onchange="updateSetting('defaultBranch', this.value)" class="w-full rounded-xl border border-[#E6E2DA] dark:border-slate-700 bg-[#FBF9F6] dark:bg-slate-800 px-3.5 py-2.5 text-xs font-semibold">
+                  <option value="CSE">GATE CSE — Computer Science</option>
+                  <option value="CE">GATE CE — Civil Engineering</option>
+                  <option value="ME">GATE ME — Mechanical Engineering</option>
+                  <option value="EE">GATE EE — Electrical Engineering</option>
+                  <option value="EC">GATE EC — Electronics & Comm.</option>
+                  <option value="DA">GATE DA — Data Science & AI</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#667066] mb-1.5">Default Mock Test Duration Preset</label>
+                <select id="setting-test-preset" onchange="updateSetting('testPreset', this.value)" class="w-full rounded-xl border border-[#E6E2DA] dark:border-slate-700 bg-[#FBF9F6] dark:bg-slate-800 px-3.5 py-2.5 text-xs font-semibold">
+                  <option value="15-10">30 Mins · 10 Questions (Mini Mock)</option>
+                  <option value="60-25">75 Mins · 25 Questions (Subject Mock)</option>
+                  <option value="180-65">180 Mins · 65 Questions (Full GATE Exam)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-[#E6E2DA] dark:border-slate-800">
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-xs font-bold">Show Year & Subject Tags Before Revealing Answer</span>
+                <input id="setting-show-meta" type="checkbox" onchange="updateSetting('showMeta', this.checked)" class="w-4 h-4 accent-[#0F6E67]" />
+              </label>
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="text-xs font-bold">Enable Keyboard Shortcuts (1–4 Options, ←/→ Navigate)</span>
+                <input id="setting-keyboard-shortcuts" type="checkbox" onchange="updateSetting('keyboardShortcuts', this.checked)" class="w-4 h-4 accent-[#0F6E67]" />
+              </label>
+            </div>
+
+            <div class="pt-4 border-t border-[#E6E2DA] dark:border-slate-800 flex flex-wrap gap-3">
+              <button onclick="clearBookmarksData()" class="px-4 py-2 rounded-xl border border-[#E6E2DA] text-xs font-bold text-rose-600 hover:bg-rose-50 transition">Clear All Bookmarks</button>
+              <button onclick="clearImportedMirrorData()" class="px-4 py-2 rounded-xl border border-[#E6E2DA] text-xs font-bold text-rose-600 hover:bg-rose-50 transition">Reset Local Question Bank</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: PROTECTED ADMIN BULK ZIP & PDF FEEDER ==================== -->
+        <section id="view-admin" class="hidden space-y-6">
+          <!-- Admin PIN Lock Screen -->
+          <div id="admin-lock-screen" class="max-w-md mx-auto rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-6 sm:p-8 shadow-xs text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-[#E3F0EE] text-[#0F6E67] flex items-center justify-center text-xl mx-auto">🔒</div>
+            <h2 class="text-lg font-extrabold">Admin Question Bank Feeder</h2>
+            <p class="text-xs text-[#667066]">Enter your Admin PIN to unlock bulk ZIP/PDF ingestion, diagram cropping, and live bank publishing. (Default PIN: <code class="font-mono font-bold">2027</code>)</p>
+            <form onsubmit="unlockAdminPortal(event)" class="space-y-3">
+              <input id="admin-pin-input" type="password" placeholder="Enter Admin PIN" class="w-full rounded-xl border border-[#E6E2DA] dark:border-slate-700 bg-[#FBF9F6] dark:bg-slate-800 px-4 py-2.5 text-center font-mono text-sm font-bold" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0F6E67] hover:bg-[#0B4F4A] text-white text-xs font-extrabold transition">Unlock Admin Feeder</button>
+            </form>
+          </div>
+
+          <!-- Unlocked Admin Feeder Workspace -->
+          <div id="admin-workspace" class="hidden space-y-6">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2DA] dark:border-slate-800 pb-4">
+                <div>
+                  <h2 class="text-lg font-extrabold">Bulk `.zip` & Multi-PDF GATE Feeder</h2>
+                  <p class="text-xs text-[#667066]">Drop a `.zip` of official GATE Question Papers + Answer Keys (or `.json` files) to extract, pair, and publish.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="runAdminSampleZipSelfTest()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold">🧪 Test with Sample GATE ZIP</button>
+                  <button onclick="exportStaticDataZip()" class="px-3.5 py-2 rounded-xl bg-[#0F6E67] text-white text-xs font-extrabold">⬇ Export Static `data.zip`</button>
+                  <button onclick="toggleGithubPublisher()" class="px-3.5 py-2 rounded-xl border border-[#E6E2DA] text-xs font-bold">GitHub Auto-Sync</button>
+                  <button onclick="lockAdminPortal()" class="px-3 py-2 rounded-xl border border-[#E6E2DA] text-xs font-bold text-rose-600">Lock</button>
+                </div>
+              </div>
+
+              <!-- Optional GitHub Auto-Commit Box -->
+              <div id="github-publisher-box" class="hidden p-4 rounded-xl bg-[#FBF9F6] dark:bg-slate-800 border border-[#E6E2DA] dark:border-slate-700 space-y-3">
+                <div class="text-xs font-extrabold">Zero-Backend GitHub Auto-Commit (Auto-Deploys Cloudflare Pages / GitHub Pages)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="gh-repo" type="text" placeholder="owner/repo-name" class="rounded-lg border border-[#E6E2DA] bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono" />
+                  <input id="gh-branch" type="text" placeholder="main" class="rounded-lg border border-[#E6E2DA] bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono" />
+                  <input id="gh-token" type="password" placeholder="ghp_xxxxxxxxxxxx" class="rounded-lg border border-[#E6E2DA] bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono" />
+                </div>
+                <button onclick="pushBankToGitHub()" class="px-4 py-2 rounded-lg bg-[#202A25] text-white text-xs font-bold">Push `data/*.json` to GitHub Live</button>
+              </div>
+
+              <!-- Admin AI & PIN Config -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2 flex gap-2">
+                  <input id="admin-gemini-key" type="password" placeholder="Optional: Free Google AI Studio Gemini API Key for Worked Solutions" class="flex-1 rounded-xl border border-[#E6E2DA] dark:border-slate-700 bg-[#FBF9F6] dark:bg-slate-800 px-3.5 py-2 text-xs font-mono" />
+                  <button onclick="saveAdminKeys()" class="px-4 py-2 rounded-xl bg-[#202A25] text-white text-xs font-bold">Save Key</button>
+                </div>
+                <div class="flex gap-2">
+                  <input id="admin-new-pin" type="password" placeholder="New Admin PIN" class="flex-1 rounded-xl border border-[#E6E2DA] dark:border-slate-700 bg-[#FBF9F6] dark:bg-slate-800 px-3 py-2 text-xs font-mono" />
+                  <button onclick="updateAdminPin()" class="px-3 py-2 rounded-xl border border-[#E6E2DA] text-xs font-bold">Set PIN</button>
+                </div>
+              </div>
+
+              <!-- Dropzone -->
+              <label class="block border-2 border-dashed border-[#0F6E67]/50 hover:border-[#0F6E67] rounded-2xl p-8 text-center bg-[#FBF9F6] dark:bg-slate-800/40 cursor-pointer transition">
+                <input type="file" multiple accept=".zip,.pdf,.json" onchange="handleAdminBulkUpload(this.files)" class="hidden" />
+                <div class="text-2xl mb-2">📦</div>
+                <div class="text-sm font-extrabold text-[#202A25] dark:text-white">Click to Select Bulk `.zip`, `.pdf` Papers & Keys, or `.json` Files</div>
+                <div class="text-xs text-[#667066] mt-1">Automatically pairs Question Papers with Answer Keys, crops embedded figures, and links marks.</div>
+              </label>
+
+              <!-- Pairing Matrix & Run Controls -->
+              <div id="admin-pairing-panel" class="hidden space-y-3 pt-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span id="admin-pairing-summary" class="text-xs font-extrabold text-[#0F6E67]"></span>
+                  <div class="flex items-center gap-2">
+                    <select id="admin-batch-mode" class="rounded-lg border border-[#E6E2DA] bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-bold">
+                      <option value="AI_BATCH">AI Worked Solutions + Diagrams (5 Qs/batch)</option>
+                      <option value="FAST_KEY">Instant Official Key + Diagrams (0 API Calls)</option>
+                    </select>
+                    <button id="admin-pause-btn" onclick="toggleAdminPause()" class="hidden px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">⏸ Pause</button>
+                    <button onclick="runAdminExtractionPipeline()" class="px-4 py-1.5 rounded-lg bg-[#0F6E67] text-white text-xs font-extrabold">▶ Process & Add to Bank</button>
+                  </div>
+                </div>
+                <div id="admin-pairing-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div id="admin-progress-wrap" class="hidden space-y-1.5">
+                <div class="flex justify-between text-xs font-bold">
+                  <span id="admin-progress-label">Processing...</span>
+                  <span id="admin-progress-pct" class="font-mono">0%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-[#E6E2DA] overflow-hidden">
+                  <div id="admin-progress-bar" class="h-full bg-[#0F6E67] transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Question Bank Audit Table -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="admin-bank-stats" class="text-xs font-extrabold">Live Question Bank</span>
+                <div class="flex gap-1.5">
+                  <button id="audit-tab-ALL" onclick="setAdminAuditFilter('ALL')" class="audit-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F6E67] text-white">All</button>
+                  <button id="audit-tab-DIAGRAM" onclick="setAdminAuditFilter('DIAGRAM')" class="audit-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FBF9F6] border border-[#E6E2DA]">Has Diagram</button>
+                  <button id="audit-tab-REVIEW" onclick="setAdminAuditFilter('REVIEW')" class="audit-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FBF9F6] border border-[#E6E2DA]">Needs Review</button>
+                </div>
+              </div>
+              <div id="admin-audit-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS & TOAST ==================== -->
+  <!-- Confirm Finish Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="max-w-md w-full rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-6 space-y-4 shadow-xl">
+      <h3 id="modal-title" class="text-base font-extrabold">Submit Session?</h3>
+      <p id="modal-message" class="text-xs text-[#667066] leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#E6E2DA] text-xs font-bold">Cancel</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-[#E8623D] text-white text-xs font-extrabold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Question Inline Editor Modal -->
+  <div id="admin-edit-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="max-w-xl w-full rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Edit Question & Solution</h3>
+        <button onclick="closeAdminEditModal()" class="text-sm font-bold text-[#667066]">✕</button>
+      </div>
+      <input id="edit-q-id" type="hidden" />
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input id="edit-q-subject" type="text" placeholder="Subject" class="rounded-xl border border-[#E6E2DA] bg-[#FBF9F6] px-3 py-2 text-xs font-semibold" />
+        <input id="edit-q-year" type="text" placeholder="Year Label" class="rounded-xl border border-[#E6E2DA] bg-[#FBF9F6] px-3 py-2 text-xs font-semibold" />
+        <input id="edit-q-answer" type="text" placeholder="Answer (e.g. A or 36.48)" class="rounded-xl border border-[#E6E2DA] bg-[#FBF9F6] px-3 py-2 text-xs font-mono font-bold" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-[#667066] mb-1">Question HTML</label>
+        <textarea id="edit-q-statement" rows="3" class="w-full rounded-xl border border-[#E6E2DA] bg-[#FBF9F6] p-3 text-xs font-mono"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-[#667066] mb-1">Worked Solution HTML</label>
+        <textarea id="edit-q-solution" rows="4" class="w-full rounded-xl border border-[#E6E2DA] bg-[#FBF9F6] p-3 text-xs font-mono"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeAdminEditModal()" class="px-4 py-2 rounded-xl border border-[#E6E2DA] text-xs font-bold">Cancel</button>
+        <button onclick="saveAdminQuestionEdit()" class="px-4 py-2 rounded-xl bg-[#0F6E67] text-white text-xs font-extrabold">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagram Lightbox -->
+  <div id="diagram-lightbox" onclick="closeDiagramLightbox()" class="fixed inset-0 z-50 bg-slate-950/85 hidden items-center justify-center p-4 cursor-zoom-out">
+    <img id="lightbox-img" src="" alt="Zoomed Diagram" class="max-h-[90vh] max-w-[95vw] rounded-xl bg-white p-2 shadow-2xl" />
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast-text" class="px-4 py-3 rounded-xl bg-[#202A25] text-white text-xs font-bold shadow-lg border border-white/10"></div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const BRANCHES = {
+      CE: {
+        code: 'CE',
+        name: 'Civil Engineering',
+        shortName: 'GATE CE',
+        badge: '2,800+ PYQs · 2001–2026',
+        subjects: ['Structural Engineering', 'Geotechnical Engineering', 'Water Resources', 'Environmental Engineering', 'Transportation Engineering', 'Fluid Mechanics', 'Engineering Mathematics', 'General Aptitude']
+      },
+      CSE: {
+        code: 'CSE',
+        name: 'Computer Science & IT',
+        shortName: 'GATE CSE',
+        badge: '4,800+ PYQs · Mock Ready',
+        subjects: ['Algorithms', 'Data Structures', 'Operating Systems', 'Databases (DBMS)', 'Computer Networks', 'Theory of Computation', 'Engineering Mathematics', 'General Aptitude']
+      },
+      ME: {
+        code: 'ME',
+        name: 'Mechanical Engineering',
+        shortName: 'GATE ME',
+        badge: '2,600+ PYQs · 2001–2026',
+        subjects: ['Thermodynamics', 'Fluid Mechanics', 'Strength of Materials', 'Theory of Machines', 'Manufacturing Engineering', 'Engineering Mathematics', 'General Aptitude']
+      },
+      EE: {
+        code: 'EE',
+        name: 'Electrical Engineering',
+        shortName: 'GATE EE',
+        badge: '2,000+ PYQs · 2001–2026',
+        subjects: ['Electric Circuits', 'Electrical Machines', 'Power Systems', 'Control Systems', 'Power Electronics', 'Engineering Mathematics', 'General Aptitude']
+      },
+      EC: {
+        code: 'EC',
+        name: 'Electronics & Comm. Engg.',
+        shortName: 'GATE EC',
+        badge: '2,120+ PYQs · 2001–2026',
+        subjects: ['Network Theory', 'Analog Circuits', 'Digital Circuits', 'Signals & Systems', 'Communications', 'Engineering Mathematics', 'General Aptitude']
+      },
+      DA: {
+        code: 'DA',
+        name: 'Data Science & AI',
+        shortName: 'GATE DA',
+        badge: '600+ PYQs · Mock Ready',
+        subjects: ['Probability & Statistics', 'Linear Algebra', 'Machine Learning', 'Artificial Intelligence', 'Programming & Data Structures', 'General Aptitude']
+      },
+      MATH: {
+        code: 'MATH',
+        name: 'Engineering Mathematics',
+        shortName: 'Engg. Maths',
+        badge: 'Common to All Branches',
+        subjects: ['Linear Algebra', 'Calculus', 'Differential Equations', 'Probability & Statistics', 'Numerical Methods']
+      },
+      GA: {
+        code: 'GA',
+        name: 'General Aptitude',
+        shortName: 'General Aptitude',
+        badge: '15 Marks in Every Paper',
+        subjects: ['Quantitative Aptitude', 'Analytical & Spatial Aptitude', 'Verbal Ability']
+      }
+    };
+
+    const BASE_QUESTION_BANK = [
+      {
+        id: 'CE-2024-S1-Q12',
+        branch: 'CE',
+        subject: 'Geotechnical Engineering',
+        year: 'GATE CE 2024',
+        type: 'NAT',
+        marks: 2,
+        negative: 0,
+        question: '<p>A saturated clay layer of thickness <strong>4 m</strong> is sandwiched between two permeable sand layers. The coefficient of consolidation of the clay is <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">c<sub>v</sub> = 2.5 × 10<sup>-3</sup> cm<sup>2</sup>/s</code>. Calculate the time (in <strong>days</strong>, rounded to two decimal places) required to achieve <strong>50%</strong> degree of consolidation (take <code class="font-mono">T<sub>v50</sub> = 0.197</code>).</p>',
+        correctAnswer: { min: 36.2, max: 36.8, exact: 36.48 },
+        diagrams: [],
+        explanation: '<p><strong>Step 1 — Drainage Path (<code class="font-mono">H<sub>d</sub></code>):</strong> Since the clay layer is bounded by permeable sand layers at both top and bottom (double drainage), <code class="font-mono">H<sub>d</sub> = H / 2 = 400 cm / 2 = 200 cm</code>.</p><p><strong>Step 2 — Terzaghi Time Factor Formula:</strong><br><code class="font-mono">t = (T<sub>v</sub> · H<sub>d</sub><sup>2</sup>) / c<sub>v</sub> = (0.197 × 200<sup>2</sup>) / (2.5 × 10<sup>-3</sup>) = 3,152,000 seconds</code>.</p><p><strong>Step 3 — Convert to Days:</strong> <code class="font-mono">3,152,000 / 86,400 = <strong>36.48 days</strong></code>.</p>'
+      },
+      {
+        id: 'CE-2023-S2-Q19',
+        branch: 'CE',
+        subject: 'Structural Engineering',
+        year: 'GATE CE 2023',
+        type: 'MCQ',
+        marks: 2,
+        negative: 0.66,
+        question: '<p>A propped cantilever beam of span <strong>L</strong> and constant flexural rigidity <strong>EI</strong> is subjected to a uniformly distributed load <strong>w</strong> per unit length over the entire span. What is the vertical reaction at the propped end?</p>',
+        options: [
+          { id: 'A', text: '3wL / 8' },
+          { id: 'B', text: 'wL / 2' },
+          { id: 'C', text: '5wL / 8' },
+          { id: 'D', text: 'wL / 4' }
+        ],
+        correctAnswer: ['A'],
+        diagrams: [],
+        explanation: '<p>By consistent deformation (compatibility at the propped support <code class="font-mono">B</code>): downward deflection due to UDL (<code class="font-mono">wL<sup>4</sup> / 8EI</code>) equals upward deflection due to prop reaction <code class="font-mono">R<sub>B</sub></code> (<code class="font-mono">R<sub>B</sub>L<sup>3</sup> / 3EI</code>).</p><p>Equating both: <code class="font-mono">R<sub>B</sub> = (3/8)wL</code>.</p>'
+      },
+      {
+        id: 'CE-2025-S1-Q27',
+        branch: 'CE',
+        subject: 'Environmental Engineering',
+        year: 'GATE CE 2025',
+        type: 'MSQ',
+        marks: 2,
+        negative: 0,
+        question: '<p>Which of the following statements regarding <strong>activated sludge process (ASP)</strong> in wastewater treatment are CORRECT? <em>(Select all that apply)</em></p>',
+        options: [
+          { id: 'A', text: 'Sludge Volume Index (SVI) between 80 and 150 mL/g indicates good settling sludge.' },
+          { id: 'B', text: 'Increasing Mean Cell Residence Time (MCRT) decreases sludge wasting rate.' },
+          { id: 'C', text: 'Filamentous bulking improves secondary clarifier settling efficiency.' },
+          { id: 'D', text: 'Food-to-Microorganism (F/M) ratio is inversely proportional to MLSS concentration.' }
+        ],
+        correctAnswer: ['A', 'B', 'D'],
+        diagrams: [],
+        explanation: '<p><strong>A, B, and D are correct:</strong><br>• SVI of 80–150 mL/g represents healthy, settleable activated sludge.<br>• Higher MCRT (sludge age) means lower daily sludge wastage.<br>• <code class="font-mono">F/M = (Q · S<sub>0</sub>) / (V · X)</code>, which is inversely proportional to MLSS (<code class="font-mono">X</code>).<br>• Option C is false because filamentous bulking causes poor settling and sludge washout.</p>'
+      },
+      {
+        id: 'CE-2022-S1-Q08',
+        branch: 'CE',
+        subject: 'Fluid Mechanics',
+        year: 'GATE CE 2022',
+        type: 'MCQ',
+        marks: 1,
+        negative: 0.33,
+        question: '<p>For laminar flow through a circular pipe of diameter <strong>D</strong>, the ratio of maximum velocity to average velocity is:</p>',
+        options: [
+          { id: 'A', text: '1.5' },
+          { id: 'B', text: '2.0' },
+          { id: 'C', text: '1.33' },
+          { id: 'D', text: '2.5' }
+        ],
+        correctAnswer: ['B'],
+        diagrams: [],
+        explanation: '<p>In Hagen-Poiseuille laminar pipe flow, the velocity profile is parabolic: <code class="font-mono">u(r) = u<sub>max</sub>(1 - r<sup>2</sup>/R<sup>2</sup>)</code>. Integrating across the cross-section yields <code class="font-mono">V<sub>avg</sub> = u<sub>max</sub> / 2</code>, so <code class="font-mono">u<sub>max</sub> / V<sub>avg</sub> = <strong>2.0</strong></code>.</p>'
+      },
+      {
+        id: 'CSE-2024-S1-Q14',
+        branch: 'CSE',
+        subject: 'Algorithms',
+        year: 'GATE CSE 2024',
+        type: 'MCQ',
+        marks: 2,
+        negative: 0.66,
+        question: '<p>Consider a weighted undirected graph <code class="font-mono">G = (V, E)</code> with distinct positive edge weights. Let <code class="font-mono">e<sub>max</sub></code> be the unique edge with the maximum weight in <code class="font-mono">G</code>. Which statement is ALWAYS true?</p>',
+        options: [
+          { id: 'A', text: 'e_max cannot belong to any Minimum Spanning Tree (MST) of G.' },
+          { id: 'B', text: 'If e_max belongs to at least one cycle in G, then e_max cannot be in any MST of G.' },
+          { id: 'C', text: 'e_max must belong to every Maximum Spanning Tree of G.' },
+          { id: 'D', text: 'Deleting e_max always disconnects the graph G.' }
+        ],
+        correctAnswer: ['B'],
+        diagrams: [],
+        explanation: '<p>By the <strong>Cycle Property of MSTs</strong>, the strictly heaviest edge on any cycle can never appear in any Minimum Spanning Tree. If <code class="font-mono">e<sub>max</sub></code> is a bridge (not in any cycle), it must be in the MST, which rules out Option A.</p>'
+      },
+      {
+        id: 'CSE-2023-S1-Q22',
+        branch: 'CSE',
+        subject: 'Operating Systems',
+        year: 'GATE CSE 2023',
+        type: 'NAT',
+        marks: 2,
+        negative: 0,
+        question: '<p>A computer system uses 32-bit virtual addresses and 4 KB pages. Each page table entry is 4 bytes. If a process uses a 2-level page table where the outer page table fits into exactly one page, what is the number of bits used to index the <strong>second-level (inner) page table</strong>?</p>',
+        correctAnswer: { min: 10, max: 10, exact: 10 },
+        diagrams: [],
+        explanation: '<p>Page size = <code class="font-mono">4 KB = 2<sup>12</sup> bytes</code> → Page offset = 12 bits.<br>Entries per page = <code class="font-mono">4 KB / 4 B = 1024 = 2<sup>10</sup></code> → Each page table level uses <strong>10 bits</strong> (<code class="font-mono">10 + 10 + 12 = 32 bits</code>).</p>'
+      },
+      {
+        id: 'CSE-2025-S2-Q31',
+        branch: 'CSE',
+        subject: 'Databases (DBMS)',
+        year: 'GATE CSE 2025',
+        type: 'MSQ',
+        marks: 2,
+        negative: 0,
+        question: '<p>Which of the following concurrency control properties are GUARANTEED by <strong>Strict Two-Phase Locking (Strict 2PL)</strong>? <em>(Select all that apply)</em></p>',
+        options: [
+          { id: 'A', text: 'Conflict Serializability' },
+          { id: 'B', text: 'Recoverability' },
+          { id: 'C', text: 'Cascadeless Schedules' },
+          { id: 'D', text: 'Deadlock Freedom' }
+        ],
+        correctAnswer: ['A', 'B', 'C'],
+        diagrams: [],
+        explanation: '<p>Strict 2PL holds all exclusive (X) locks until commit/abort, guaranteeing <strong>conflict serializability</strong>, <strong>recoverability</strong>, and <strong>cascadelessness</strong>. However, it can still suffer from deadlocks.</p>'
+      },
+      {
+        id: 'ME-2024-S1-Q15',
+        branch: 'ME',
+        subject: 'Thermodynamics',
+        year: 'GATE ME 2024',
+        type: 'NAT',
+        marks: 2,
+        negative: 0,
+        question: '<p>A Carnot heat engine operates between a source at <strong>900 K</strong> and a sink at <strong>300 K</strong>. If the engine receives <strong>600 kJ</strong> of heat from the source, determine the net work output (in <strong>kJ</strong>).</p>',
+        correctAnswer: { min: 400, max: 400, exact: 400 },
+        diagrams: [],
+        explanation: '<p>Carnot thermal efficiency <code class="font-mono">η = 1 - (T<sub>L</sub> / T<sub>H</sub>) = 1 - (300 / 900) = 2/3</code>.<br>Net work output <code class="font-mono">W<sub>net</sub> = η · Q<sub>in</sub> = (2/3) × 600 = <strong>400 kJ</strong></code>.</p>'
+      },
+      {
+        id: 'EE-2024-S1-Q11',
+        branch: 'EE',
+        subject: 'Control Systems',
+        year: 'GATE EE 2024',
+        type: 'MCQ',
+        marks: 1,
+        negative: 0.33,
+        question: '<p>The open-loop transfer function of a unity feedback control system is <code class="font-mono">G(s) = 10 / [s(s + 2)]</code>. What is the steady-state error for a unit ramp input <code class="font-mono">r(t) = t · u(t)</code>?</p>',
+        options: [
+          { id: 'A', text: '0' },
+          { id: 'B', text: '0.2' },
+          { id: 'C', text: '5.0' },
+          { id: 'D', text: '∞' }
+        ],
+        correctAnswer: ['B'],
+        diagrams: [],
+        explanation: '<p>Velocity error constant <code class="font-mono">K<sub>v</sub> = lim<sub>s→0</sub> s·G(s) = 10 / 2 = 5</code>.<br>Steady-state error for unit ramp <code class="font-mono">e<sub>ss</sub> = 1 / K<sub>v</sub> = 1 / 5 = <strong>0.2</strong></code>.</p>'
+      },
+      {
+        id: 'EC-2024-S1-Q18',
+        branch: 'EC',
+        subject: 'Signals & Systems',
+        year: 'GATE EC 2024',
+        type: 'NAT',
+        marks: 2,
+        negative: 0,
+        question: '<p>A continuous-time signal <code class="font-mono">x(t) = 4 cos(200πt) + 2 sin(500πt)</code> is sampled uniformly without aliasing. What is the minimum Nyquist sampling rate (in <strong>Hz</strong>)?</p>',
+        correctAnswer: { min: 500, max: 500, exact: 500 },
+        diagrams: [],
+        explanation: '<p>The frequency components are <code class="font-mono">f<sub>1</sub> = 200π / 2π = 100 Hz</code> and <code class="font-mono">f<sub>2</sub> = 500π / 2π = 250 Hz</code>.<br>Maximum frequency <code class="font-mono">f<sub>max</sub> = 250 Hz</code> → Nyquist rate = <code class="font-mono">2 · f<sub>max</sub> = <strong>500 Hz</strong></code>.</p>'
+      },
+      {
+        id: 'DA-2025-S1-Q09',
+        branch: 'DA',
+        subject: 'Linear Algebra',
+        year: 'GATE DA 2025',
+        type: 'NAT',
+        marks: 2,
+        negative: 0,
+        question: '<p>Let <code class="font-mono">A</code> be a <code class="font-mono">3 × 3</code> real symmetric matrix with eigenvalues <code class="font-mono">2, 3, and 5</code>. What is the determinant of the matrix <code class="font-mono">A<sup>2</sup> + I</code>?</p>',
+        correctAnswer: { min: 1300, max: 1300, exact: 1300 },
+        diagrams: [],
+        explanation: '<p>The eigenvalues of <code class="font-mono">A<sup>2</sup> + I</code> are <code class="font-mono">λ<sub>i</sub><sup>2</sup> + 1</code>:<br>• For λ = 2: <code class="font-mono">2<sup>2</sup> + 1 = 5</code><br>• For λ = 3: <code class="font-mono">3<sup>2</sup> + 1 = 10</code><br>• For λ = 5: <code class="font-mono">5<sup>2</sup> + 1 = 26</code><br>Determinant = product of eigenvalues = <code class="font-mono">5 × 10 × 26 = <strong>1300</strong></code>.</p>'
+      },
+      {
+        id: 'MATH-2024-Q04',
+        branch: 'MATH',
+        subject: 'Probability & Statistics',
+        year: 'GATE Common 2024',
+        type: 'MCQ',
+        marks: 1,
+        negative: 0.33,
+        question: '<p>A fair coin is tossed 4 times independently. What is the probability of getting <strong>at least 3 heads</strong>?</p>',
+        options: [
+          { id: 'A', text: '3 / 16' },
+          { id: 'B', text: '5 / 16' },
+          { id: 'C', text: '1 / 4' },
+          { id: 'D', text: '3 / 8' }
+        ],
+        correctAnswer: ['B'],
+        diagrams: [],
+        explanation: '<p><code class="font-mono">P(X ≥ 3) = P(X = 3) + P(X = 4) = [C(4,3) + C(4,4)] / 2<sup>4</sup> = (4 + 1) / 16 = <strong>5 / 16</strong></code>.</p>'
+      },
+      {
+        id: 'GA-2025-Q02',
+        branch: 'GA',
+        subject: 'Quantitative Aptitude',
+        year: 'GATE GA 2025',
+        type: 'MCQ',
+        marks: 1,
+        negative: 0.33,
+        question: '<p>If <code class="font-mono">x + (1/x) = 3</code>, what is the value of <code class="font-mono">x<sup>3</sup> + (1/x<sup>3</sup>)</code>?</p>',
+        options: [
+          { id: 'A', text: '27' },
+          { id: 'B', text: '18' },
+          { id: 'C', text: '24' },
+          { id: 'D', text: '36' }
+        ],
+        correctAnswer: ['B'],
+        diagrams: [],
+        explanation: '<p>Using the identity <code class="font-mono">(x + 1/x)<sup>3</sup> = x<sup>3</sup> + 1/x<sup>3</sup> + 3(x + 1/x)</code>:<br><code class="font-mono">3<sup>3</sup> = x<sup>3</sup> + 1/x<sup>3</sup> + 3(3) ⇒ x<sup>3</sup> + 1/x<sup>3</sup> = 27 - 9 = <strong>18</strong></code>.</p>'
+      }
+    ];
+
+    const state = {
+      activeSection: 'branch',
+      activeBranch: 'CE',
+      studyTrack: 'topic',
+      mode: 'practice',
+      staticBranchData: {},
+      importedQuestions: [],
+      questions: [],
+      currentIndex: 0,
+      responses: {},
+      revealed: {},
+      bookmarks: {},
+      visited: {},
+      markedForReview: {},
+      timerSeconds: 0,
+      totalSecondsAllocated: 0,
+      timerInterval: null,
+      resultFilter: 'ALL',
+      allResultSolutionsExpanded: false,
+      evaluatedResults: null,
+      adminUnlocked: false,
+      adminPairs: [],
+      adminPaused: false,
+      adminAuditFilter: 'ALL',
+      settings: {
+        defaultBranch: 'CE',
+        testPreset: '15-10',
+        fontScale: 'comfortable',
+        theme: 'light',
+        showMeta: true,
+        keyboardShortcuts: true
+      }
+    };
+
+    // ==================== INDEXEDDB STORAGE ====================
+    function openGateDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('gateforge_db', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('live_bank')) {
+            db.createObjectStore('live_bank', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadBankFromIndexedDB() {
+      try {
+        const db = await openGateDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction('live_bank', 'readonly');
+          const req = tx.objectStore('live_bank').getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function saveBankToIndexedDB(items) {
+      try {
+        const db = await openGateDB();
+        const tx = db.transaction('live_bank', 'readwrite');
+        const store = tx.objectStore('live_bank');
+        store.clear();
+        items.forEach(item => store.put(item));
+      } catch (e) {}
+    }
+
+    // ==================== CRYPTOGRAPHIC FISHER-YATES SHUFFLE ====================
+    function cryptoShuffle(array) {
+      const arr = [...array];
+      if (arr.length <= 1) return arr;
+      const rand = new Uint32Array(arr.length);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(rand);
+      } else {
+        for (let i = 0; i < arr.length; i++) rand[i] = Math.floor(Math.random() * 0xffffffff);
+      }
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = rand[i] % (i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function shuffleAndToast() {
+      if (state.activeSection === 'workspace' && state.questions.length > 1) {
+        state.questions = cryptoShuffle(state.questions);
+        state.currentIndex = 0;
+        renderCurrentQuestion();
+        renderPalette();
+        showToast('🔀 Questions re-shuffled into a new random order');
+      } else {
+        showToast('🔀 Questions are automatically randomized every time you start a session!');
+      }
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderLeftSidebarBranches();
+      await loadPersistedData();
+      applySettingsToUI();
+      if (window.location.hash === '#admin') {
+        navigateSection('admin');
+      } else {
+        navigateSection('branch', state.settings.defaultBranch || 'CE');
+      }
+      window.addEventListener('hashchange', () => {
+        if (window.location.hash === '#admin') navigateSection('admin');
+      });
+      setupKeyboardShortcuts();
+    });
+
+    let _brandTapCount = 0;
+    let _brandTapTimer = null;
+    function handleBrandLogoClick() {
+      _brandTapCount++;
+      clearTimeout(_brandTapTimer);
+      if (_brandTapCount >= 5) {
+        _brandTapCount = 0;
+        navigateSection('admin');
+        return;
+      }
+      _brandTapTimer = setTimeout(() => { _brandTapCount = 0; }, 1800);
+      navigateSection('branch', state.activeBranch);
+    }
+
+    async function loadPersistedData() {
+      try {
+        const savedBookmarks = localStorage.getItem('gateforge_bookmarks');
+        if (savedBookmarks) state.bookmarks = JSON.parse(savedBookmarks);
+
+        const savedSettings = localStorage.getItem('gateforge_settings');
+        if (savedSettings) state.settings = Object.assign(state.settings, JSON.parse(savedSettings));
+
+        state.importedQuestions = await loadBankFromIndexedDB();
+      } catch (e) {}
+      updateSidebarBadges();
+    }
+
+    async function fetchStaticBranchJSON(branchKey) {
+      if (state.staticBranchData[branchKey]) return;
+      try {
+        const res = await fetch(`./data/${branchKey}.json`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            state.staticBranchData[branchKey] = data;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistBookmarks() {
+      try { localStorage.setItem('gateforge_bookmarks', JSON.stringify(state.bookmarks)); } catch (e) {}
+      updateSidebarBadges();
+    }
+
+    async function persistImportedQuestions() {
+      await saveBankToIndexedDB(state.importedQuestions);
+      updateSidebarBadges();
+    }
+
+    function getAllQuestions() {
+      const map = new Map();
+      BASE_QUESTION_BANK.forEach(q => map.set(q.id, q));
+      Object.values(state.staticBranchData).flat().forEach(q => map.set(q.id, q));
+      state.importedQuestions.forEach(q => map.set(q.id, q));
+      return Array.from(map.values());
+    }
+
+    function getBranchQuestions(branchKey) {
+      const all = getAllQuestions();
+      if (branchKey === 'MATH') return all.filter(q => q.branch === 'MATH' || q.subject === 'Engineering Mathematics');
+      if (branchKey === 'GA') return all.filter(q => q.branch === 'GA' || q.subject === 'General Aptitude');
+      return all.filter(q => q.branch === branchKey);
+    }
+
+    function updateSidebarBadges() {
+      const bmCount = Object.keys(state.bookmarks).filter(k => state.bookmarks[k]).length;
+      const bmBadge = document.getElementById('sidebar-bookmark-badge');
+      if (bmBadge) bmBadge.textContent = bmCount;
+
+      const totalCount = getAllQuestions().length;
+      const liveBadge = document.getElementById('sidebar-live-count-badge');
+      if (liveBadge) liveBadge.textContent = `${totalCount} Qs`;
+    }
+
+    // ==================== LEFT VERTICAL SIDEBAR & NAVIGATION ====================
+    function renderLeftSidebarBranches() {
+      const container = document.getElementById('sidebar-branch-list');
+      if (!container) return;
+      const coreBranches = ['CSE', 'CE', 'ME', 'EE', 'EC', 'DA'];
+      container.innerHTML = coreBranches.map(code => {
+        const b = BRANCHES[code];
+        return `
+          <button id="nav-btn-${code}" onclick="navigateSection('branch', '${code}')" class="sidebar-nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-[#202A25] dark:text-slate-300 hover:bg-[#FBF9F6] dark:hover:bg-slate-800 transition">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-6 rounded-md bg-[#E3F0EE] dark:bg-teal-950 text-[#0F6E67] dark:text-teal-300 font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0">${code}</span>
+              <span class="truncate">${b.name}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function highlightSidebarItem(activeKey) {
+      document.querySelectorAll('.sidebar-nav-item').forEach(el => {
+        el.classList.remove('active', 'bg-[#E3F0EE]', 'text-[#0F6E67]', 'font-bold');
+      });
+      const target = document.getElementById(`nav-btn-${activeKey}`);
+      if (target) {
+        target.classList.add('active', 'bg-[#E3F0EE]', 'text-[#0F6E67]', 'font-bold');
+      }
+    }
+
+    function toggleLeftSidebar(forceState) {
+      const sidebar = document.getElementById('left-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (!sidebar || !backdrop) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : sidebar.classList.contains('-translate-x-full');
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    async function navigateSection(section, branchKey) {
+      clearInterval(state.timerInterval);
+      toggleLeftSidebar(false);
+
+      ['view-branch', 'view-workspace', 'view-results', 'view-admin', 'view-bookmarks', 'view-settings'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const sessionInfo = document.getElementById('header-session-info');
+      if (sessionInfo) {
+        sessionInfo.classList.add('hidden');
+        sessionInfo.classList.remove('flex');
+      }
+      const globalActions = document.getElementById('header-global-actions');
+      if (globalActions) globalActions.classList.remove('hidden');
+
+      state.activeSection = section;
+
+      if (section === 'branch') {
+        state.activeBranch = branchKey || state.activeBranch || 'CE';
+        highlightSidebarItem(state.activeBranch);
+        await fetchStaticBranchJSON(state.activeBranch);
+        renderBranchDashboard(state.activeBranch);
+        document.getElementById('view-branch').classList.remove('hidden');
+      } else if (section === 'admin') {
+        highlightSidebarItem('ADMIN');
+        document.getElementById('topbar-title').textContent = '🔒 Protected Admin Bulk Feeder Portal';
+        renderAdminView();
+        document.getElementById('view-admin').classList.remove('hidden');
+      } else if (section === 'bookmarks') {
+        highlightSidebarItem('BOOKMARKS');
+        document.getElementById('topbar-title').textContent = '★ My Bookmarked Questions';
+        renderBookmarksView();
+        document.getElementById('view-bookmarks').classList.remove('hidden');
+      } else if (section === 'settings') {
+        highlightSidebarItem('SETTINGS');
+        document.getElementById('topbar-title').textContent = 'Studio Settings & Preferences';
+        renderSettingsView();
+        document.getElementById('view-settings').classList.remove('hidden');
+      }
+    }
+
+    // ==================== BRANCH DASHBOARD & SESSION CONFIG ====================
+    function renderBranchDashboard(branchKey) {
+      const b = BRANCHES[branchKey] || BRANCHES.CE;
+      const qs = getBranchQuestions(branchKey);
+
+      document.getElementById('topbar-title').textContent = `${b.shortName} · ${b.name}`;
+      document.getElementById('branch-code-pill').textContent = b.shortName;
+      document.getElementById('branch-stats-pill').textContent = `${qs.length} Interactive PYQs Ready · ${b.badge}`;
+      document.getElementById('branch-heading').textContent = `${b.name} PYQ Studio`;
+      document.getElementById('branch-sub').textContent = `Practice topic-wise, subject-wise, or year-wise ${b.shortName} questions with on-demand Reveal Answer, or simulate a timed GATE Mock Test.`;
+
+      const subSelect = document.getElementById('config-subject');
+      const uniqueSubjects = Array.from(new Set([...(b.subjects || []), ...qs.map(q => q.subject)]));
+      subSelect.innerHTML = `<option value="ALL">All ${b.shortName} Subjects (${qs.length})</option>` +
+        uniqueSubjects.map(s => {
+          const count = qs.filter(q => q.subject === s).length;
+          return `<option value="${s}">${s} (${count})</option>`;
+        }).join('');
+
+      setStudyTrack(state.studyTrack);
+      selectMode(state.mode);
+      updateAvailableCount();
+    }
+
+    function setStudyTrack(track) {
+      state.studyTrack = track;
+      ['topic', 'subject', 'year'].forEach(t => {
+        const btn = document.getElementById(`track-btn-${t}`);
+        if (!btn) return;
+        btn.className = t === track
+          ? 'track-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-[#0F6E67] shadow-xs transition'
+          : 'track-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#667066] dark:text-slate-400 hover:text-[#202A25] transition';
+      });
+    }
+
+    function selectMode(mode) {
+      state.mode = mode;
+      const pCard = document.getElementById('mode-card-practice');
+      const tCard = document.getElementById('mode-card-test');
+      const pBadge = document.getElementById('practice-selected-badge');
+      const tBadge = document.getElementById('test-selected-badge');
+      const startLabel = document.getElementById('start-btn-label');
+
+      if (mode === 'practice') {
+        pCard.className = 'mode-card active-practice group text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#0F6E67] shadow-sm transition-all cursor-pointer relative';
+        tCard.className = 'mode-card group text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#E6E2DA] dark:border-slate-800 hover:border-[#E8623D] shadow-xs transition-all cursor-pointer relative';
+        pBadge.classList.remove('hidden');
+        tBadge.classList.add('hidden');
+        startLabel.textContent = 'Start Practice Session';
+      } else {
+        tCard.className = 'mode-card active-test group text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#E8623D] shadow-sm transition-all cursor-pointer relative';
+        pCard.className = 'mode-card group text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#E6E2DA] dark:border-slate-800 hover:border-[#0F6E67] shadow-xs transition-all cursor-pointer relative';
+        tBadge.classList.remove('hidden');
+        pBadge.classList.add('hidden');
+        startLabel.textContent = 'Start GATE Mock Test';
+      }
+      updateAvailableCount();
+    }
+
+    function updateAvailableCount() {
+      const branchQs = getBranchQuestions(state.activeBranch);
+      const sub = document.getElementById('config-subject')?.value || 'ALL';
+      const qtype = document.getElementById('config-qtype')?.value || 'ALL';
+      const reqCount = parseInt(document.getElementById('config-count')?.value || '10', 10);
+
+      const matching = branchQs.filter(q => {
+        const subOk = sub === 'ALL' || q.subject === sub;
+        const typeOk = qtype === 'ALL' || q.type === qtype;
+        return subOk && typeOk;
+      });
+
+      const actualCount = Math.min(matching.length, reqCount);
+      const pill = document.getElementById('matching-count-pill');
+      if (pill) pill.textContent = `${actualCount} of ${matching.length} Questions Ready`;
+
+      const durPill = document.getElementById('test-duration-pill');
+      if (durPill) {
+        if (state.mode === 'test') {
+          durPill.classList.remove('hidden');
+          durPill.classList.add('inline-flex');
+          durPill.textContent = `⏱ Duration: ${Math.max(5, actualCount * 3)} Mins`;
+        } else {
+          durPill.classList.add('hidden');
+          durPill.classList.remove('inline-flex');
+        }
+      }
+    }
+
+    function getFilteredQuestions() {
+      const branchQs = getBranchQuestions(state.activeBranch);
+      const sub = document.getElementById('config-subject').value;
+      const qtype = document.getElementById('config-qtype').value;
+      const count = parseInt(document.getElementById('config-count').value, 10);
+
+      const filtered = branchQs.filter(q => {
+        const subOk = sub === 'ALL' || q.subject === sub;
+        const typeOk = qtype === 'ALL' || q.type === qtype;
+        return subOk && typeOk;
+      });
+      return cryptoShuffle(filtered).slice(0, count);
+    }
+
+    // ==================== ACTIVE WORKSPACE (PRACTICE & MOCK TEST) ====================
+    function startSession(customQuestionList = null) {
+      const rawQs = customQuestionList ? cryptoShuffle(customQuestionList) : getFilteredQuestions();
+      if (!rawQs || rawQs.length === 0) {
+        showToast('No questions found for this filter. Try selecting "All Subjects".');
+        return;
+      }
+
+      state.questions = rawQs;
+      state.currentIndex = 0;
+      state.responses = {};
+      state.revealed = {};
+      state.visited = { [rawQs[0].id]: true };
+      state.markedForReview = {};
+      state.evaluatedResults = null;
+
+      ['view-branch', 'view-results', 'view-admin', 'view-bookmarks', 'view-settings'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      document.getElementById('view-workspace').classList.remove('hidden');
+      state.activeSection = 'workspace';
+
+      document.getElementById('header-global-actions').classList.add('hidden');
+      const sessionInfo = document.getElementById('header-session-info');
+      sessionInfo.classList.remove('hidden');
+      sessionInfo.classList.add('flex');
+
+      const modeBadge = document.getElementById('header-mode-badge');
+      const timerBadge = document.getElementById('header-timer-badge');
+      const finishBtn = document.getElementById('header-finish-btn');
+
+      if (state.mode === 'practice') {
+        modeBadge.textContent = 'PRACTICE MODE';
+        modeBadge.className = 'px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-[#E3F0EE] text-[#0F6E67]';
+        timerBadge.classList.add('hidden');
+        timerBadge.classList.remove('flex');
+        finishBtn.textContent = 'End Practice';
+        document.getElementById('practice-reveal-bar').classList.remove('hidden');
+        document.getElementById('test-action-bar').classList.add('hidden');
+        document.getElementById('test-action-bar').classList.remove('flex');
+      } else {
+        modeBadge.textContent = 'MOCK TEST';
+        modeBadge.className = 'px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-[#FBE7E0] text-[#E8623D]';
+        timerBadge.classList.remove('hidden');
+        timerBadge.classList.add('flex');
+        finishBtn.textContent = 'Submit Test';
+        document.getElementById('practice-reveal-bar').classList.add('hidden');
+        document.getElementById('test-action-bar').classList.remove('hidden');
+        document.getElementById('test-action-bar').classList.add('flex');
+        startMockTimer(Math.max(300, rawQs.length * 180));
+      }
+
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function startMockTimer(totalSec) {
+      clearInterval(state.timerInterval);
+      state.totalSecondsAllocated = totalSec;
+      state.timerSeconds = totalSec;
+      updateTimerDisplay();
+
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds--;
+        updateTimerDisplay();
+        if (state.timerSeconds <= 0) {
+          clearInterval(state.timerInterval);
+          showToast('⏰ Time is up! Submitting your mock test...');
+          finalizeAndShowResults();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(Math.max(0, state.timerSeconds) / 60);
+      const s = Math.max(0, state.timerSeconds) % 60;
+      const el = document.getElementById('timer-display');
+      if (el) el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderCurrentQuestion() {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+      state.visited[q.id] = true;
+
+      document.getElementById('q-counter').textContent = `Question ${state.currentIndex + 1} of ${state.questions.length}`;
+      const metaContainer = document.getElementById('q-meta-badges');
+      if (state.settings.showMeta) {
+        metaContainer.classList.remove('hidden');
+        document.getElementById('q-type-badge').textContent = q.type;
+        document.getElementById('q-subject-badge').textContent = q.subject;
+        document.getElementById('q-year-badge').textContent = q.year;
+      } else {
+        metaContainer.classList.add('hidden');
+      }
+
+      document.getElementById('q-marks-positive').textContent = `+${q.marks} Marks`;
+      document.getElementById('q-marks-negative').textContent = q.negative > 0 ? `-${q.negative} Neg` : 'No Negative';
+
+      // Bookmark Star
+      const isBm = !!state.bookmarks[q.id];
+      const bmBtn = document.getElementById('bookmark-btn');
+      bmBtn.className = isBm
+        ? 'p-2 rounded-lg border border-amber-400 bg-amber-50 text-amber-500 transition'
+        : 'p-2 rounded-lg border border-[#E6E2DA] dark:border-slate-700 text-[#667066] hover:text-amber-500 transition';
+      document.getElementById('bookmark-icon').setAttribute('fill', isBm ? 'currentColor' : 'none');
+
+      document.getElementById('q-text').innerHTML = q.question;
+
+      // Cropped Question Diagrams
+      const diagContainer = document.getElementById('q-diagrams-container');
+      if (q.diagrams && q.diagrams.length > 0) {
+        diagContainer.classList.remove('hidden');
+        diagContainer.classList.add('grid');
+        diagContainer.innerHTML = q.diagrams.map((src, i) => `
+          <div onclick="openDiagramLightbox('${src}')" class="cursor-zoom-in rounded-xl border border-[#E6E2DA] dark:border-slate-700 bg-white p-2.5 flex flex-col items-center gap-1.5 hover:border-[#0F6E67] transition">
+            <img src="${src}" alt="Figure ${i + 1}" class="max-h-56 w-auto object-contain rounded" />
+            <span class="text-[10px] font-mono text-[#667066]">🔍 Click to zoom Figure ${i + 1}</span>
+          </div>
+        `).join('');
+      } else {
+        diagContainer.classList.add('hidden');
+        diagContainer.classList.remove('grid');
+        diagContainer.innerHTML = '';
+      }
+
+      const optionsContainer = document.getElementById('q-options-container');
+      const natContainer = document.getElementById('q-nat-container');
+      const isRevealed = state.mode === 'practice' && !!state.revealed[q.id];
+      const userResp = state.responses[q.id];
+
+      if (q.type === 'NAT') {
+        optionsContainer.classList.add('hidden');
+        natContainer.classList.remove('hidden');
+        const natInput = document.getElementById('nat-input');
+        natInput.value = userResp !== undefined ? userResp : '';
+        natInput.disabled = isRevealed;
+        document.getElementById('nat-key-hint').classList.toggle('hidden', state.mode !== 'practice');
+      } else {
+        natContainer.classList.add('hidden');
+        optionsContainer.classList.remove('hidden');
+        const selectedArr = Array.isArray(userResp) ? userResp : [];
+
+        optionsContainer.innerHTML = (q.options || []).map(opt => {
+          const isSelected = selectedArr.includes(opt.id);
+          const isCorrect = Array.isArray(q.correctAnswer) && q.correctAnswer.includes(opt.id);
+
+          let cardStyle = 'border-[#E6E2DA] dark:border-slate-700 bg-white dark:bg-slate-800/40 hover:border-[#0F6E67]';
+          let badgeStyle = 'bg-[#FBF9F6] dark:bg-slate-800 text-[#202A25] dark:text-slate-300 border-[#E6E2DA] dark:border-slate-700';
+          let statusTag = '';
+
+          if (isRevealed) {
+            if (isCorrect && isSelected) {
+              cardStyle = 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30';
+              badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+              statusTag = '<span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">✓ Your Answer (Correct)</span>';
+            } else if (isCorrect) {
+              cardStyle = 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20';
+              badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+              statusTag = '<span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">✓ Correct Answer</span>';
+            } else if (isSelected) {
+              cardStyle = 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/30';
+              badgeStyle = 'bg-rose-600 text-white border-rose-600';
+              statusTag = '<span class="text-xs font-extrabold text-rose-700 dark:text-rose-300">✕ Incorrect</span>';
+            }
+          } else if (isSelected) {
+            cardStyle = 'border-[#0F6E67] bg-[#E3F0EE]/50 dark:bg-teal-950/40 ring-1 ring-[#0F6E67]';
+            badgeStyle = 'bg-[#0F6E67] text-white border-[#0F6E67]';
+            statusTag = '<span class="text-xs font-bold text-[#0F6E67] dark:text-teal-300">Selected</span>';
+          }
+
+          return `
+            <button type="button" onclick="selectOption('${opt.id}')" ${isRevealed ? 'disabled' : ''} class="option-card w-full text-left p-4 rounded-xl border-2 ${cardStyle} flex items-center justify-between gap-3 cursor-pointer disabled:cursor-default">
+              <div class="flex items-center gap-3.5">
+                <span class="w-8 h-8 rounded-lg border ${badgeStyle} font-mono text-xs font-extrabold flex items-center justify-center shrink-0">${opt.id}</span>
+                <span class="text-sm font-medium text-[#202A25] dark:text-slate-100">${opt.text}</span>
+              </div>
+              <div class="shrink-0">${statusTag}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Practice Mode Reveal Status & Solution Drawer
+      const solutionDrawer = document.getElementById('solution-drawer');
+      if (state.mode === 'practice') {
+        const statusHint = document.getElementById('practice-selection-status');
+        const revealBtn = document.getElementById('reveal-answer-btn');
+        const hasResp = isQuestionAnswered(q);
+
+        if (isRevealed) {
+          statusHint.textContent = 'Answer & solution revealed below.';
+          revealBtn.disabled = true;
+          revealBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          solutionDrawer.classList.remove('hidden');
+
+          const isCorrect = evaluateSingleQuestion(q).status === 'CORRECT';
+          const verdictBadge = document.getElementById('solution-verdict-badge');
+          if (!hasResp) {
+            verdictBadge.textContent = 'Unattempted · Solution Revealed';
+            verdictBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700';
+          } else if (isCorrect) {
+            verdictBadge.textContent = `✓ Correct (+${q.marks} Marks)`;
+            verdictBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white';
+          } else {
+            verdictBadge.textContent = `✕ Incorrect (${q.negative > 0 ? '-' + q.negative : '0'} Marks)`;
+            verdictBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-600 text-white';
+          }
+
+          document.getElementById('solution-key-text').textContent = q.type === 'NAT'
+            ? `${q.correctAnswer.exact} (Range: ${q.correctAnswer.min} to ${q.correctAnswer.max})`
+            : q.correctAnswer.join(', ');
+          document.getElementById('solution-body').innerHTML = q.explanation;
+        } else {
+          statusHint.textContent = hasResp
+            ? 'Option locked in. Click "Reveal Answer" when ready to verify.'
+            : 'Select an option above — answer stays hidden until you click Reveal.';
+          revealBtn.disabled = false;
+          revealBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          solutionDrawer.classList.add('hidden');
+        }
+      } else {
+        solutionDrawer.classList.add('hidden');
+      }
+
+      document.getElementById('prev-q-btn').disabled = state.currentIndex === 0;
+    }
+
+    function selectOption(optId) {
+      const q = state.questions[state.currentIndex];
+      if (!q || (state.mode === 'practice' && state.revealed[q.id])) return;
+
+      if (q.type === 'MSQ') {
+        const curr = Array.isArray(state.responses[q.id]) ? [...state.responses[q.id]] : [];
+        const idx = curr.indexOf(optId);
+        if (idx >= 0) curr.splice(idx, 1);
+        else curr.push(optId);
+        if (curr.length > 0) state.responses[q.id] = curr.sort();
+        else delete state.responses[q.id];
+      } else {
+        state.responses[q.id] = [optId];
+      }
+
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function handleNatInput(val) {
+      const q = state.questions[state.currentIndex];
+      if (!q || (state.mode === 'practice' && state.revealed[q.id])) return;
+      const trimmed = val.trim();
+      if (trimmed === '') delete state.responses[q.id];
+      else state.responses[q.id] = trimmed;
+
+      if (state.mode === 'practice') {
+        const statusHint = document.getElementById('practice-selection-status');
+        if (statusHint) {
+          statusHint.textContent = trimmed !== ''
+            ? 'Numerical value entered. Click "Reveal Answer" when ready to verify.'
+            : 'Enter your numerical value above — answer stays hidden until you click Reveal.';
+        }
+      }
+      renderPalette();
+    }
+
+    function clearCurrentResponse() {
+      const q = state.questions[state.currentIndex];
+      if (!q || (state.mode === 'practice' && state.revealed[q.id])) return;
+      delete state.responses[q.id];
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function revealCurrentAnswer() {
+      const q = state.questions[state.currentIndex];
+      if (!q || state.mode !== 'practice') return;
+      state.revealed[q.id] = true;
+      renderCurrentQuestion();
+      renderPalette();
+      const drawer = document.getElementById('solution-drawer');
+      if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function saveAndNext() {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderCurrentQuestion();
+        renderPalette();
+      } else {
+        showToast('You are on the last question. Click Submit Test when ready.');
+      }
+    }
+
+    function markForReviewAndNext() {
+      const q = state.questions[state.currentIndex];
+      if (q) state.markedForReview[q.id] = !state.markedForReview[q.id];
+      if (state.currentIndex < state.questions.length - 1) state.currentIndex++;
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderCurrentQuestion();
+        renderPalette();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderCurrentQuestion();
+        renderPalette();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      state.currentIndex = idx;
+      renderCurrentQuestion();
+      renderPalette();
+    }
+
+    function toggleCurrentBookmark() {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+      if (state.bookmarks[q.id]) delete state.bookmarks[q.id];
+      else state.bookmarks[q.id] = true;
+      persistBookmarks();
+      renderCurrentQuestion();
+      showToast(state.bookmarks[q.id] ? '★ Added to Bookmarks' : 'Removed from Bookmarks');
+    }
+
+    function isQuestionAnswered(q) {
+      const resp = state.responses[q.id];
+      if (resp === undefined || resp === null) return false;
+      if (Array.isArray(resp)) return resp.length > 0;
+      return String(resp).trim() !== '';
+    }
+
+    function renderPalette() {
+      const grid = document.getElementById('palette-grid');
+      const legend = document.getElementById('palette-legend');
+      if (!grid || !legend) return;
+
+      let answered = 0, unattempted = 0, marked = 0, correct = 0, wrong = 0;
+
+      grid.innerHTML = state.questions.map((q, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const hasAns = isQuestionAnswered(q);
+        const isMarked = !!state.markedForReview[q.id];
+        const isRev = state.mode === 'practice' && !!state.revealed[q.id];
+
+        if (hasAns) answered++; else unattempted++;
+        if (isMarked) marked++;
+
+        let btnClass = 'bg-[#FBF9F6] dark:bg-slate-800 text-[#667066] dark:text-slate-300 border-[#E6E2DA] dark:border-slate-700';
+        if (isRev) {
+          const ev = evaluateSingleQuestion(q);
+          if (ev.status === 'CORRECT') { correct++; btnClass = 'bg-emerald-600 text-white border-emerald-600'; }
+          else if (ev.status === 'INCORRECT') { wrong++; btnClass = 'bg-rose-600 text-white border-rose-600'; }
+        } else if (isMarked && hasAns) {
+          btnClass = 'bg-purple-600 text-white border-purple-600';
+        } else if (isMarked) {
+          btnClass = 'bg-amber-500 text-white border-amber-500';
+        } else if (hasAns) {
+          btnClass = 'bg-[#0F6E67] text-white border-[#0F6E67]';
+        }
+
+        const ring = isCurrent ? 'ring-2 ring-offset-2 ring-[#202A25] dark:ring-white' : '';
+        return `<button onclick="jumpToQuestion(${idx})" class="h-9 rounded-lg border font-mono text-xs font-bold ${btnClass} ${ring} transition">${idx + 1}</button>`;
+      }).join('');
+
+      document.getElementById('palette-summary').textContent = `${answered}/${state.questions.length} Answered`;
+
+      if (state.mode === 'practice') {
+        legend.innerHTML = `
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#0F6E67]"></span> Selected (${answered})</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600"></span> Revealed Correct (${correct})</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-600"></span> Revealed Wrong (${wrong})</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#FBF9F6] border border-[#E6E2DA]"></span> Unvisited (${unattempted})</div>
+        `;
+      } else {
+        legend.innerHTML = `
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#0F6E67]"></span> Answered (${answered})</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span> Marked (${marked})</div>
+          <div class="flex items-center gap-1.5 col-span-2"><span class="w-3 h-3 rounded bg-[#FBF9F6] border border-[#E6E2DA]"></span> Not Answered (${unattempted})</div>
+        `;
+      }
+    }
+
+    // ==================== EVALUATION & POST-TEST SCORECARD ====================
+    function evaluateSingleQuestion(q) {
+      const resp = state.responses[q.id];
+      if (!isQuestionAnswered(q)) {
+        return { status: 'UNATTEMPTED', score: 0, userDisplay: 'Not Attempted' };
+      }
+
+      if (q.type === 'NAT') {
+        const num = parseFloat(resp);
+        const isOk = !isNaN(num) && num >= q.correctAnswer.min && num <= q.correctAnswer.max;
+        return {
+          status: isOk ? 'CORRECT' : 'INCORRECT',
+          score: isOk ? q.marks : 0,
+          userDisplay: String(resp)
+        };
+      }
+
+      const sel = [...resp].sort();
+      const cor = [...q.correctAnswer].sort();
+      const isOk = sel.length === cor.length && sel.every((v, i) => v === cor[i]);
+      return {
+        status: isOk ? 'CORRECT' : 'INCORRECT',
+        score: isOk ? q.marks : -q.negative,
+        userDisplay: sel.join(', ')
+      };
+    }
+
+    function confirmFinishSession() {
+      const title = state.mode === 'test' ? 'Submit GATE Mock Test?' : 'Finish Practice Session?';
+      const msg = state.mode === 'test'
+        ? 'Once submitted, your answers will be graded using official GATE marking (+1/-0.33, +2/-0.66) and you can inspect solutions.'
+        : 'End this practice session and view your session summary?';
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = msg;
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.onclick = () => {
+        closeModal();
+        finalizeAndShowResults();
+      };
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function finalizeAndShowResults() {
+      clearInterval(state.timerInterval);
+
+      let totalScore = 0, maxScore = 0, posMarks = 0, negMarks = 0;
+      let correctCount = 0, wrongCount = 0, unattemptedCount = 0;
+
+      const breakdown = state.questions.map((q, idx) => {
+        maxScore += q.marks;
+        const ev = evaluateSingleQuestion(q);
+        totalScore += ev.score;
+        if (ev.status === 'CORRECT') { correctCount++; posMarks += q.marks; }
+        else if (ev.status === 'INCORRECT') { wrongCount++; negMarks += q.negative; }
+        else unattemptedCount++;
+        return { index: idx + 1, question: q, eval: ev, revealed: false };
+      });
+
+      state.evaluatedResults = breakdown;
+      state.resultFilter = 'ALL';
+      state.allResultSolutionsExpanded = false;
+      document.getElementById('reveal-all-results-btn').textContent = 'Reveal All Answers & Solutions';
+
+      document.getElementById('view-workspace').classList.add('hidden');
+      document.getElementById('header-session-info').classList.add('hidden');
+      document.getElementById('header-session-info').classList.remove('flex');
+      document.getElementById('header-global-actions').classList.remove('hidden');
+      document.getElementById('view-results').classList.remove('hidden');
+      state.activeSection = 'results';
+
+      document.getElementById('result-score').textContent = `${totalScore.toFixed(2)} / ${maxScore}`;
+      document.getElementById('result-marks-breakdown').textContent = `+${posMarks.toFixed(2)} positive · -${negMarks.toFixed(2)} negative`;
+
+      const attempted = correctCount + wrongCount;
+      const acc = attempted > 0 ? Math.round((correctCount / attempted) * 100) : 0;
+      document.getElementById('result-accuracy').textContent = `${acc}%`;
+      document.getElementById('result-counts-summary').textContent = `${correctCount} Correct · ${wrongCount} Wrong · ${unattemptedCount} Unattempted`;
+
+      const elapsed = Math.max(1, state.totalSecondsAllocated - state.timerSeconds);
+      const em = Math.floor(elapsed / 60);
+      const es = elapsed % 60;
+      document.getElementById('result-time-taken').textContent = state.mode === 'test' ? `${em}m ${es}s` : 'Untimed';
+
+      filterResults('ALL');
+    }
+
+    function filterResults(filter) {
+      state.resultFilter = filter;
+      ['ALL', 'CORRECT', 'INCORRECT', 'UNATTEMPTED'].forEach(f => {
+        const btn = document.getElementById(`filter-btn-${f}`);
+        if (!btn) return;
+        btn.className = f === filter
+          ? 'filter-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#0F6E67] text-white'
+          : 'filter-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF9F6] dark:bg-slate-800 border border-[#E6E2DA] dark:border-slate-700 text-[#667066]';
+      });
+      renderResultReviewList();
+    }
+
+    function toggleSingleResultReveal(index) {
+      const item = state.evaluatedResults.find(r => r.index === index);
+      if (item) {
+        item.revealed = !item.revealed;
+        renderResultReviewList();
+      }
+    }
+
+    function toggleAllResultSolutions() {
+      state.allResultSolutionsExpanded = !state.allResultSolutionsExpanded;
+      state.evaluatedResults.forEach(r => r.revealed = state.allResultSolutionsExpanded);
+      document.getElementById('reveal-all-results-btn').textContent = state.allResultSolutionsExpanded
+        ? 'Hide All Answers & Solutions'
+        : 'Reveal All Answers & Solutions';
+      renderResultReviewList();
+    }
+
+    function renderResultReviewList() {
+      const container = document.getElementById('results-review-list');
+      if (!container || !state.evaluatedResults) return;
+
+      const list = state.evaluatedResults.filter(item =>
+        state.resultFilter === 'ALL' || item.eval.status === state.resultFilter
+      );
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-sm text-[#667066] bg-white dark:bg-slate-900 rounded-2xl border border-[#E6E2DA] dark:border-slate-800">No questions match this filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const q = item.question;
+        const ev = item.eval;
+        const badgeClass = ev.status === 'CORRECT'
+          ? 'bg-emerald-100 text-emerald-800'
+          : ev.status === 'INCORRECT'
+            ? 'bg-rose-100 text-rose-800'
+            : 'bg-slate-100 text-slate-700';
+
+        const correctStr = q.type === 'NAT'
+          ? `${q.correctAnswer.exact} (${q.correctAnswer.min}–${q.correctAnswer.max})`
+          : q.correctAnswer.join(', ');
+
+        return `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-md bg-[#202A25] text-white font-mono font-bold">Q.${item.index}</span>
+                <span class="px-2.5 py-1 rounded-md font-extrabold ${badgeClass}">${ev.status} (${ev.score >= 0 ? '+' : ''}${ev.score})</span>
+                <span class="font-semibold text-[#667066]">${q.subject} · ${q.year}</span>
+              </div>
+              <button onclick="toggleSingleResultReveal(${item.index})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${item.revealed ? 'bg-slate-200 text-slate-800' : 'bg-[#0F6E67] text-white'} transition">
+                ${item.revealed ? 'Hide Answer & Solution' : '👁 Reveal Answer & Solution'}
+              </button>
+            </div>
+
+            <div class="text-sm text-[#202A25] dark:text-slate-100 leading-relaxed">${q.question}</div>
+
+            ${q.diagrams && q.diagrams.length ? `<div class="flex flex-wrap gap-3">${q.diagrams.map(s => `<img src="${s}" onclick="openDiagramLightbox('${s}')" class="max-h-44 rounded-lg border border-[#E6E2DA] cursor-zoom-in" />`).join('')}</div>` : ''}
+
+            <div class="flex flex-wrap gap-4 text-xs pt-2 border-t border-[#E6E2DA] dark:border-slate-800">
+              <span>Your Response: <strong class="font-mono">${ev.userDisplay}</strong></span>
+              ${item.revealed ? `<span class="text-emerald-700 dark:text-emerald-300">Official Answer: <strong class="font-mono">${correctStr}</strong></span>` : ''}
+            </div>
+
+            ${item.revealed ? `
+              <div class="rounded-xl bg-[#FBF9F6] dark:bg-slate-800/70 border border-[#0F6E67]/30 p-4 text-xs sm:text-sm text-[#202A25] dark:text-slate-200 space-y-2 leading-relaxed">
+                <div class="font-extrabold text-[#0F6E67] dark:text-teal-300 uppercase tracking-wider text-[11px]">Worked Solution</div>
+                ${q.explanation}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== BOOKMARKS & SETTINGS VIEWS ====================
+    function renderBookmarksView() {
+      const container = document.getElementById('bookmarks-list');
+      const bmIds = Object.keys(state.bookmarks).filter(k => state.bookmarks[k]);
+      const bmQuestions = getAllQuestions().filter(q => bmIds.includes(q.id));
+
+      document.getElementById('bookmarks-count-label').textContent = `${bmQuestions.length} Saved`;
+
+      if (bmQuestions.length === 0) {
+        container.innerHTML = `<div class="p-10 text-center rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 text-sm text-[#667066]">No bookmarked questions yet. Click the ★ icon during any practice session to save questions for revision.</div>`;
+        return;
+      }
+
+      container.innerHTML = bmQuestions.map(q => `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded bg-[#E3F0EE] text-[#0F6E67] font-mono font-bold">${q.branch}</span>
+              <span class="font-bold text-[#202A25] dark:text-white">${q.subject}</span>
+              <span class="text-[#667066]">• ${q.year}</span>
+            </div>
+            <div class="text-sm text-[#202A25] dark:text-slate-200 line-clamp-2">${q.question.replace(/<[^>]+>/g, ' ')}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="practiceSingleBookmark('${q.id}')" class="px-4 py-2 rounded-xl bg-[#0F6E67] text-white text-xs font-bold hover:bg-[#0B4F4A]">Practice</button>
+            <button onclick="removeBookmark('${q.id}')" class="px-3 py-2 rounded-xl border border-[#E6E2DA] text-xs font-bold text-rose-600">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function practiceSingleBookmark(qId) {
+      const q = getAllQuestions().find(item => item.id === qId);
+      if (q) {
+        state.mode = 'practice';
+        startSession([q]);
+      }
+    }
+
+    function practiceAllBookmarks() {
+      const bmIds = Object.keys(state.bookmarks).filter(k => state.bookmarks[k]);
+      const bmQuestions = getAllQuestions().filter(q => bmIds.includes(q.id));
+      if (bmQuestions.length === 0) {
+        showToast('No bookmarked questions to practice');
+        return;
+      }
+      state.mode = 'practice';
+      startSession(bmQuestions);
+    }
+
+    function removeBookmark(qId) {
+      delete state.bookmarks[qId];
+      persistBookmarks();
+      renderBookmarksView();
+    }
+
+    function renderSettingsView() {
+      document.getElementById('setting-default-branch').value = state.settings.defaultBranch;
+      document.getElementById('setting-test-preset').value = state.settings.testPreset;
+      document.getElementById('setting-show-meta').checked = state.settings.showMeta;
+      document.getElementById('setting-keyboard-shortcuts').checked = state.settings.keyboardShortcuts;
+    }
+
+    function updateSetting(key, val) {
+      state.settings[key] = val;
+      try { localStorage.setItem('gateforge_settings', JSON.stringify(state.settings)); } catch (e) {}
+      applySettingsToUI();
+      showToast('Settings saved');
+    }
+
+    function applySettingsToUI() {
+      const isDark = state.settings.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const sun = document.getElementById('theme-icon-sun');
+      const moon = document.getElementById('theme-icon-moon');
+      if (sun && moon) {
+        sun.classList.toggle('hidden', !isDark);
+        moon.classList.toggle('hidden', isDark);
+      }
+    }
+
+    function toggleDarkMode() {
+      updateSetting('theme', state.settings.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    function clearBookmarksData() {
+      state.bookmarks = {};
+      persistBookmarks();
+      showToast('All bookmarks cleared');
+    }
+
+    async function clearImportedMirrorData() {
+      state.importedQuestions = [];
+      await persistImportedQuestions();
+      if (state.activeSection === 'admin') renderAdminAuditTable();
+      showToast('Local live bank reset to built-in questions');
+    }
+
+    // ==================== PROTECTED ADMIN BULK ZIP & PDF FEEDER ====================
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str.trim());
+      const hash = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function renderAdminView() {
+      const lockScreen = document.getElementById('admin-lock-screen');
+      const workspace = document.getElementById('admin-workspace');
+      if (state.adminUnlocked) {
+        lockScreen.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        document.getElementById('admin-gemini-key').value = localStorage.getItem('gateforge_admin_gemini_key') || '';
+        document.getElementById('gh-repo').value = localStorage.getItem('gateforge_gh_repo') || '';
+        document.getElementById('gh-branch').value = localStorage.getItem('gateforge_gh_branch') || 'main';
+        document.getElementById('gh-token').value = localStorage.getItem('gateforge_gh_token') || '';
+        renderAdminAuditTable();
+      } else {
+        lockScreen.classList.remove('hidden');
+        workspace.classList.add('hidden');
+      }
+    }
+
+    async function unlockAdminPortal(e) {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value;
+      const enteredHash = await sha256Hex(pin);
+      const storedHash = localStorage.getItem('gateforge_admin_pin_hash');
+
+      if ((!storedHash && pin === '2027') || (storedHash && enteredHash === storedHash)) {
+        state.adminUnlocked = true;
+        document.getElementById('admin-pin-input').value = '';
+        renderAdminView();
+        showToast('🔓 Admin Feeder Portal unlocked');
+      } else {
+        showToast('✕ Invalid Admin PIN');
+      }
+    }
+
+    function lockAdminPortal() {
+      state.adminUnlocked = false;
+      if (window.location.hash === '#admin') {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      navigateSection('branch', state.activeBranch);
+    }
+
+    async function updateAdminPin() {
+      const newPin = document.getElementById('admin-new-pin').value.trim();
+      if (newPin.length < 4) {
+        showToast('PIN must be at least 4 characters');
+        return;
+      }
+      const hash = await sha256Hex(newPin);
+      localStorage.setItem('gateforge_admin_pin_hash', hash);
+      document.getElementById('admin-new-pin').value = '';
+      showToast('✓ Admin PIN updated securely');
+    }
+
+    function saveAdminKeys() {
+      const key = document.getElementById('admin-gemini-key').value.trim();
+      localStorage.setItem('gateforge_admin_gemini_key', key);
+      showToast('Gemini API key saved locally in Admin browser');
+    }
+
+    // ==================== BUILT-IN SAMPLE ZIP SELF-TEST (VERIFY FEEDER WITHOUT FILES) ====================
+    function buildMinimalPdfBuffer(lines, embeddedJpegBytes = null, imgW = 240, imgH = 90) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      let offset = 0;
+      const xref = [0];
+
+      const pushStr = (s) => {
+        const b = enc.encode(s);
+        chunks.push(b);
+        offset += b.length;
+      };
+      const pushBytes = (b) => {
+        chunks.push(b);
+        offset += b.length;
+      };
+      const startObj = (num) => {
+        xref[num] = offset;
+        pushStr(`${num} 0 obj\n`);
+      };
+
+      pushStr('%PDF-1.4\n');
+      startObj(1);
+      pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      startObj(2);
+      pushStr('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+      const xobjRef = embeddedJpegBytes ? '/XObject << /Im1 6 0 R >>' : '';
+      startObj(3);
+      pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> ${xobjRef} >> >>\nendobj\n`);
+
+      let streamBody = 'BT /F1 11 Tf 45 745 Td 16 TL\n';
+      lines.forEach(line => {
+        const safe = line.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+        streamBody += `(${safe}) Tj T*\n`;
+      });
+      streamBody += 'ET\n';
+      if (embeddedJpegBytes) {
+        streamBody += `q ${imgW} 0 0 ${imgH} 45 430 cm /Im1 Do Q\n`;
+      }
+
+      startObj(4);
+      pushStr(`<< /Length ${streamBody.length} >>\nstream\n${streamBody}endstream\nendobj\n`);
+
+      startObj(5);
+      pushStr('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n');
+
+      if (embeddedJpegBytes) {
+        startObj(6);
+        pushStr(`<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${embeddedJpegBytes.length} >>\nstream\n`);
+        pushBytes(embeddedJpegBytes);
+        pushStr('\nendstream\nendobj\n');
+      }
+
+      const xrefStart = offset;
+      pushStr(`xref\n0 ${xref.length}\n`);
+      pushStr('0000000000 65535 f \n');
+      for (let i = 1; i < xref.length; i++) {
+        pushStr(`${String(xref[i]).padStart(10, '0')} 00000 n \n`);
+      }
+      pushStr(`trailer\n<< /Size ${xref.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      const out = new Uint8Array(offset);
+      let pos = 0;
+      chunks.forEach(c => { out.set(c, pos); pos += c.length; });
+      return out.buffer;
+    }
+
+    async function runAdminSampleZipSelfTest() {
+      if (!window.JSZip || !window.pdfjsLib) {
+        showToast('PDF/ZIP libraries still loading, please wait a second...');
+        return;
+      }
+      showToast('🧪 Generating synthetic GATE CE 2026 ZIP (QP + Diagram + Answer Key)...');
+
+      // Draw a crisp cantilever beam diagram onto an off-screen canvas as JPEG
+      const c = document.createElement('canvas');
+      c.width = 320;
+      c.height = 120;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 320, 120);
+      ctx.strokeStyle = '#0F6E67';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(40, 20); ctx.lineTo(40, 100); ctx.stroke(); // fixed wall
+      ctx.strokeStyle = '#202A25';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(40, 60); ctx.lineTo(270, 60); ctx.stroke(); // beam
+      ctx.strokeStyle = '#E8623D';
+      ctx.beginPath(); ctx.moveTo(270, 22); ctx.lineTo(270, 56); ctx.stroke(); // point load P
+      ctx.fillStyle = '#E8623D';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('P = 20 kN', 235, 16);
+      ctx.fillStyle = '#202A25';
+      ctx.fillText('L = 3 m (EI constant)', 105, 82);
+
+      const jpegDataUrl = c.toDataURL('image/jpeg', 0.9);
+      const binStr = atob(jpegDataUrl.split(',')[1]);
+      const jpegBytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) jpegBytes[i] = binStr.charCodeAt(i);
+
+      const qpPdf = buildMinimalPdfBuffer([
+        'GATE 2026 Civil Engineering (CE) - Session 1 Master Question Paper',
+        'Q.1 A cantilever beam of length L = 3 m carries a tip point load P = 20 kN as shown.',
+        'What is the maximum bending moment (in kN-m) at the fixed support?',
+        '(A) 20   (B) 40   (C) 60   (D) 80',
+        'Q.2 Select all dimensionless numbers used in open-channel and pipe hydraulics.',
+        '(A) Reynolds Number   (B) Froude Number   (C) Mannings n   (D) Mach Number',
+        'Q.3 If the void ratio of a soil sample is 0.60, determine its porosity (rounded to 3 decimals).'
+      ], jpegBytes, 260, 98);
+
+      const keyPdf = buildMinimalPdfBuffer([
+        'GATE 2026 Civil Engineering (CE) - Session 1 Official Answer Key',
+        '1 MCQ CE C 1',
+        '2 MSQ CE A;B;D 2',
+        '3 NAT CE 0.370 to 0.380 2'
+      ]);
+
+      const zip = new JSZip();
+      zip.file('GATE_2026_CE_S1_QP.pdf', qpPdf);
+      zip.file('GATE_2026_CE_S1_KEY.pdf', keyPdf);
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const testFile = new File([zipBlob], 'GATE_2026_CE_S1_SampleBundle.zip', { type: 'application/zip' });
+
+      await handleAdminBulkUpload([testFile]);
+      await runAdminExtractionPipeline();
+    }
+
+    async function handleAdminBulkUpload(fileList) {
+      if (!fileList || fileList.length === 0) return;
+
+      const pdfEntries = [];
+      let jsonImported = 0;
+
+      for (const file of Array.from(fileList)) {
+        const nameLower = file.name.toLowerCase();
+        if (nameLower.endsWith('.json')) {
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (Array.isArray(parsed)) {
+              const existingIds = new Set(getAllQuestions().map(q => q.id));
+              const fresh = parsed.filter(q => !existingIds.has(q.id));
+              state.importedQuestions.push(...fresh);
+              jsonImported += fresh.length;
+            }
+          } catch (e) {}
+        } else if (nameLower.endsWith('.zip') && window.JSZip) {
+          showToast(`Unpacking ${file.name}...`);
+          const zip = await JSZip.loadAsync(file);
+          for (const [relPath, entry] of Object.entries(zip.files)) {
+            if (!entry.dir && relPath.toLowerCase().endsWith('.pdf') && !relPath.includes('__MACOSX')) {
+              const buf = await entry.async('arraybuffer');
+              pdfEntries.push({ name: relPath.split('/').pop(), path: relPath, buffer: buf });
+            }
+          }
+        } else if (nameLower.endsWith('.pdf')) {
+          pdfEntries.push({ name: file.name, path: file.name, buffer: await file.arrayBuffer() });
+        }
+      }
+
+      if (jsonImported > 0) {
+        await persistImportedQuestions();
+        renderAdminAuditTable();
+        showToast(`✓ Imported ${jsonImported} questions from JSON`);
+      }
+
+      if (pdfEntries.length > 0) {
+        await inspectAndPairPDFs(pdfEntries);
+      }
+    }
+
+    async function inspectAndPairPDFs(pdfEntries) {
+      const inspected = [];
+      for (const item of pdfEntries) {
+        try {
+          const pdfDoc = await pdfjsLib.getDocument({ data: item.buffer.slice(0) }).promise;
+          let headText = '';
+          for (let p = 1; p <= Math.min(2, pdfDoc.numPages); p++) {
+            const page = await pdfDoc.getPage(p);
+            const tc = await page.getTextContent();
+            headText += ' ' + tc.items.map(i => i.str).join(' ');
+          }
+
+          const sigSource = `${item.path} ${headText}`;
+          const isKey = /\b(answer\s*key|q\.?\s*no\.?\s+q\.?\s*type|key)\b/i.test(sigSource);
+          const yearMatch = sigSource.match(/\b(20\d{2})\b/);
+          const year = yearMatch ? parseInt(yearMatch[1], 10) : 2026;
+
+          const branchMatch = sigSource.match(/\b(CSE|CS|CE|ME|EE|EC|DA)\b/i);
+          let branch = branchMatch ? branchMatch[1].toUpperCase() : 'CE';
+          if (branch === 'CS') branch = 'CSE';
+
+          const shiftMatch = sigSource.match(/\b(?:set|shift|session|s)[-_\s]*([12])\b/i);
+          const shift = shiftMatch ? `S${shiftMatch[1]}` : 'S1';
+
+          inspected.push({
+            ...item,
+            pdfDoc,
+            role: isKey ? 'KEY' : 'QP',
+            branch,
+            year,
+            shift
+          });
+        } catch (err) {}
+      }
+
+      const qps = inspected.filter(i => i.role === 'QP');
+      const keys = inspected.filter(i => i.role === 'KEY');
+      const pairs = [];
+
+      qps.forEach(qp => {
+        const matchKey = keys.find(k => k.branch === qp.branch && k.year === qp.year && k.shift === qp.shift)
+          || keys.find(k => k.branch === qp.branch && k.year === qp.year);
+        pairs.push({
+          id: `${qp.branch}-${qp.year}-${qp.shift}`,
+          branch: qp.branch,
+          year: qp.year,
+          shift: qp.shift,
+          qp,
+          key: matchKey || null,
+          status: matchKey ? 'PAIRED' : 'UNMATCHED_KEY'
+        });
+      });
+
+      state.adminPairs = pairs;
+      renderAdminPairingMatrix();
+    }
+
+    function renderAdminPairingMatrix() {
+      const panel = document.getElementById('admin-pairing-panel');
+      const list = document.getElementById('admin-pairing-list');
+      const summary = document.getElementById('admin-pairing-summary');
+      panel.classList.remove('hidden');
+
+      const pairedCount = state.adminPairs.filter(p => p.key).length;
+      summary.textContent = `Found ${state.adminPairs.length} Question Paper(s) — ${pairedCount} matched with official Answer Keys`;
+
+      list.innerHTML = state.adminPairs.map(p => `
+        <div class="rounded-xl p-3.5 border ${p.key ? 'border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-800/50' : 'border-amber-300 bg-amber-50/50 dark:bg-amber-950/20'} flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-[#0F6E67] text-white font-mono text-[11px] font-bold">${p.branch} ${p.year} ${p.shift}</span>
+              <span class="text-xs font-bold ${p.key ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700'}">
+                ${p.key ? '✓ Paired with Key' : '⚠ Key PDF Missing (Defaults to A)'}
+              </span>
+            </div>
+            <div class="text-[11px] text-[#667066] truncate mt-1">QP: ${p.qp.name}</div>
+            ${p.key ? `<div class="text-[11px] text-[#667066] truncate">KEY: ${p.key.name}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleAdminPause() {
+      state.adminPaused = !state.adminPaused;
+      document.getElementById('admin-pause-btn').textContent = state.adminPaused ? '▶ Resume' : '⏸ Pause';
+    }
+
+    async function runAdminExtractionPipeline() {
+      if (state.adminPairs.length === 0) return;
+
+      const progWrap = document.getElementById('admin-progress-wrap');
+      const progBar = document.getElementById('admin-progress-bar');
+      const progLabel = document.getElementById('admin-progress-label');
+      const progPct = document.getElementById('admin-progress-pct');
+      const pauseBtn = document.getElementById('admin-pause-btn');
+
+      progWrap.classList.remove('hidden');
+      pauseBtn.classList.remove('hidden');
+      state.adminPaused = false;
+
+      const apiKey = document.getElementById('admin-gemini-key').value.trim();
+      const batchMode = document.getElementById('admin-batch-mode').value;
+      const useAI = batchMode === 'AI_BATCH' && apiKey.length > 10;
+
+      let allExtracted = [];
+
+      for (let pIdx = 0; pIdx < state.adminPairs.length; pIdx++) {
+        const pair = state.adminPairs[pIdx];
+        progLabel.textContent = `Parsing ${pair.branch} ${pair.year} ${pair.shift} PDF & cropping figures...`;
+        const pct = Math.round(((pIdx + 0.3) / state.adminPairs.length) * 100);
+        progBar.style.width = `${pct}%`;
+        progPct.textContent = `${pct}%`;
+
+        const keyMap = pair.key ? await parseAnswerKeyFromPDF(pair.key.pdfDoc) : {};
+        const rawQs = await extractQuestionsAndCanvasDiagrams(pair.qp.pdfDoc, pair.branch, pair.year, pair.shift, keyMap);
+        allExtracted.push(...rawQs);
+      }
+
+      if (useAI && allExtracted.length > 0) {
+        const batchSize = 5;
+        for (let i = 0; i < allExtracted.length; i += batchSize) {
+          while (state.adminPaused) {
+            await new Promise(r => setTimeout(r, 400));
+          }
+          const batch = allExtracted.slice(i, i + batchSize);
+          const pct = Math.min(99, Math.round(((i + batch.length) / allExtracted.length) * 100));
+          progLabel.textContent = `Generating worked solutions (Batch ${Math.floor(i / batchSize) + 1} of ${Math.ceil(allExtracted.length / batchSize)})...`;
+          progBar.style.width = `${pct}%`;
+          progPct.textContent = `${pct}%`;
+
+          await enrichBatchWithGemini(batch, apiKey);
+          await new Promise(r => setTimeout(r, 1200));
+        }
+      }
+
+      const existingMap = new Map(state.importedQuestions.map(q => [q.id, q]));
+      allExtracted.forEach(q => existingMap.set(q.id, q));
+      state.importedQuestions = Array.from(existingMap.values());
+      await persistImportedQuestions();
+
+      progBar.style.width = '100%';
+      progPct.textContent = '100%';
+      progLabel.textContent = `✓ Completed! ${allExtracted.length} questions extracted & saved to Live Bank.`;
+      pauseBtn.classList.add('hidden');
+      renderAdminAuditTable();
+      showToast(`✓ Added ${allExtracted.length} questions to Live Bank!`);
+    }
+
+    async function parseAnswerKeyFromPDF(pdfDoc) {
+      let fullText = '';
+      for (let p = 1; p <= pdfDoc.numPages; p++) {
+        const page = await pdfDoc.getPage(p);
+        const tc = await page.getTextContent();
+        fullText += '\n' + tc.items.map(i => i.str).join(' ');
+      }
+      const keyMap = {};
+      const rowRegex = /\b(\d{1,2})\s+(MCQ|MSQ|NAT)\s+[A-Z0-9-]+\s+([A-D;0-9.\-\s]+?|MTA)\s+(1|2)\b/g;
+      let m;
+      while ((m = rowRegex.exec(fullText)) !== null) {
+        const qNum = parseInt(m[1], 10);
+        const type = m[2].trim();
+        const ans = m[3].trim();
+        const marks = parseInt(m[4], 10);
+        keyMap[qNum] = {
+          type,
+          answer: ans,
+          marks,
+          negative: type === 'MCQ' && ans !== 'MTA' ? Number((marks / 3).toFixed(2)) : 0
+        };
+      }
+      return keyMap;
+    }
+
+    async function extractQuestionsAndCanvasDiagrams(pdfDoc, branch, year, shift, keyMap) {
+      const questions = [];
+      for (let p = 1; p <= pdfDoc.numPages; p++) {
+        const page = await pdfDoc.getPage(p);
+        const tc = await page.getTextContent();
+        const pageText = tc.items.map(i => i.str).join(' ');
+
+        const opList = await page.getOperatorList();
+        const hasImageOps = opList.fnArray.some(fn =>
+          fn === pdfjsLib.OPS.paintImageXObject || fn === pdfjsLib.OPS.paintInlineImageXObject
+        );
+
+        let pageSnapshotURI = null;
+        if (hasImageOps) {
+          const viewport = page.getViewport({ scale: 1.25 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext('2d');
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          pageSnapshotURI = canvas.toDataURL('image/webp', 0.78);
+        }
+
+        const chunks = pageText.split(/(?=\bQ\.?\s*\d{1,2}\b)/g);
+        chunks.forEach(chunk => {
+          const qm = chunk.match(/^Q\.?\s*(\d{1,2})\b([\s\S]*)/);
+          if (!qm) return;
+          const qNum = parseInt(qm[1], 10);
+          if (qNum < 1 || qNum > 65) return;
+
+          const body = qm[2].trim();
+          const kInfo = keyMap[qNum] || { type: 'MCQ', answer: 'A', marks: 2, negative: 0.66 };
+
+          const optSplit = body.split(/\(\s*[A-D]\s*\)/);
+          const statement = optSplit[0].trim();
+          const letters = ['A', 'B', 'C', 'D'];
+          const options = [];
+          for (let i = 1; i < Math.min(5, optSplit.length); i++) {
+            options.push({ id: letters[i - 1], text: optSplit[i].trim() });
+          }
+
+          let parsedCorrect = ['A'];
+          if (kInfo.type === 'NAT') {
+            const nums = kInfo.answer.match(/-?\d+(\.\d+)?/g);
+            if (nums && nums.length >= 2) {
+              parsedCorrect = { min: parseFloat(nums[0]), max: parseFloat(nums[1]), exact: Number(((parseFloat(nums[0]) + parseFloat(nums[1])) / 2).toFixed(2)) };
+            } else if (nums && nums.length === 1) {
+              const v = parseFloat(nums[0]);
+              parsedCorrect = { min: v, max: v, exact: v };
+            } else {
+              parsedCorrect = { min: 0, max: 0, exact: 0 };
+            }
+          } else {
+            const ansLetters = kInfo.answer.toUpperCase().match(/[A-D]/g);
+            if (ansLetters && ansLetters.length > 0) parsedCorrect = Array.from(new Set(ansLetters));
+          }
+
+          questions.push({
+            id: `${branch}-${year}-${shift}-Q${qNum}`,
+            branch,
+            subject: BRANCHES[branch]?.subjects?.[0] || 'Core Subject',
+            year: `GATE ${branch} ${year}`,
+            type: kInfo.type,
+            marks: kInfo.marks,
+            negative: kInfo.negative,
+            question: `<p>${statement || body}</p>`,
+            options: kInfo.type !== 'NAT' ? (options.length >= 2 ? options : [
+              { id: 'A', text: 'Option A' },
+              { id: 'B', text: 'Option B' },
+              { id: 'C', text: 'Option C' },
+              { id: 'D', text: 'Option D' }
+            ]) : undefined,
+            correctAnswer: parsedCorrect,
+            diagrams: pageSnapshotURI ? [pageSnapshotURI] : [],
+            needsReview: !keyMap[qNum],
+            explanation: `<p><strong>Official Answer Key:</strong> <code class="font-mono font-bold text-[#0F6E67]">${kInfo.answer}</code> (${kInfo.marks} Marks). Add your Gemini API key in the Admin Feeder to auto-generate detailed step-by-step solutions.</p>`
+          });
+        });
+      }
+      return questions;
+    }
+
+    async function enrichBatchWithGemini(batch, apiKey) {
+      const prompt = `You are a GATE exam professor. For each question below, identify its official GATE subject name and write a clear, concise HTML step-by-step worked solution arriving at the official answer. Return a JSON array of objects with keys: "id", "subject", "solution".\n\nQuestions:\n${JSON.stringify(batch.map(q => ({ id: q.id, branch: q.branch, question: q.question, options: q.options, officialAnswer: q.correctAnswer })))}`;
+
+      let delay = 1500;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          if (res.status === 429) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          if (!res.ok) return;
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) return;
+          const results = JSON.parse(text);
+          if (Array.isArray(results)) {
+            results.forEach(item => {
+              const target = batch.find(q => q.id === item.id);
+              if (target) {
+                if (item.subject) target.subject = item.subject;
+                if (item.solution) target.explanation = item.solution;
+                target.needsReview = false;
+              }
+            });
+          }
+          return;
+        } catch (e) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    function setAdminAuditFilter(filter) {
+      state.adminAuditFilter = filter;
+      ['ALL', 'DIAGRAM', 'REVIEW'].forEach(f => {
+        const btn = document.getElementById(`audit-tab-${f}`);
+        if (!btn) return;
+        btn.className = f === filter
+          ? 'audit-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F6E67] text-white'
+          : 'audit-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FBF9F6] dark:bg-slate-800 border border-[#E6E2DA] dark:border-slate-700';
+      });
+      renderAdminAuditTable();
+    }
+
+    function renderAdminAuditTable() {
+      const container = document.getElementById('admin-audit-list');
+      const statsEl = document.getElementById('admin-bank-stats');
+      if (!container) return;
+
+      const all = getAllQuestions();
+      const filtered = all.filter(q => {
+        if (state.adminAuditFilter === 'DIAGRAM') return q.diagrams && q.diagrams.length > 0;
+        if (state.adminAuditFilter === 'REVIEW') return !!q.needsReview;
+        return true;
+      });
+
+      statsEl.textContent = `Showing ${filtered.length} of ${all.length} total questions in Live Bank`;
+
+      container.innerHTML = filtered.slice(0, 80).map(q => {
+        const ansStr = q.type === 'NAT' ? `${q.correctAnswer.exact}` : q.correctAnswer.join(', ');
+        return `
+          <div class="rounded-xl p-4 bg-[#FBF9F6] dark:bg-slate-800/60 border border-[#E6E2DA] dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded bg-[#0F6E67] text-white font-mono font-bold">${q.id}</span>
+                <span class="font-bold text-[#202A25] dark:text-white">${q.subject}</span>
+                <span class="font-mono text-[#667066]">• ${q.type} (${q.marks}M) • Ans: <strong>${ansStr}</strong></span>
+                ${q.diagrams && q.diagrams.length ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-[10px]">🖼 Diagram</span>` : ''}
+                ${q.needsReview ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">⚠ Needs Review</span>` : ''}
+              </div>
+              <div class="text-xs text-[#667066] dark:text-slate-300 line-clamp-2">${q.question.replace(/<[^>]+>/g, ' ')}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openAdminEditModal('${q.id}')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-[#E6E2DA] dark:border-slate-700 text-xs font-bold hover:border-[#0F6E67]">Edit</button>
+              <button onclick="deleteAdminQuestion('${q.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-600 hover:text-white">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAdminEditModal(qId) {
+      const q = getAllQuestions().find(item => item.id === qId);
+      if (!q) return;
+      document.getElementById('edit-q-id').value = q.id;
+      document.getElementById('edit-q-subject').value = q.subject;
+      document.getElementById('edit-q-year').value = q.year;
+      document.getElementById('edit-q-answer').value = q.type === 'NAT' ? q.correctAnswer.exact : q.correctAnswer.join(',');
+      document.getElementById('edit-q-statement').value = q.question;
+      document.getElementById('edit-q-solution').value = q.explanation;
+
+      const modal = document.getElementById('admin-edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminEditModal() {
+      const modal = document.getElementById('admin-edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveAdminQuestionEdit() {
+      const id = document.getElementById('edit-q-id').value;
+      const q = getAllQuestions().find(item => item.id === id);
+      if (!q) return;
+
+      q.subject = document.getElementById('edit-q-subject').value.trim();
+      q.year = document.getElementById('edit-q-year').value.trim();
+      q.question = document.getElementById('edit-q-statement').value;
+      q.explanation = document.getElementById('edit-q-solution').value;
+      q.needsReview = false;
+
+      const ansRaw = document.getElementById('edit-q-answer').value.trim();
+      if (q.type === 'NAT') {
+        const val = parseFloat(ansRaw);
+        if (!isNaN(val)) q.correctAnswer = { min: val, max: val, exact: val };
+      } else {
+        const letters = ansRaw.toUpperCase().match(/[A-D]/g);
+        if (letters && letters.length > 0) q.correctAnswer = Array.from(new Set(letters));
+      }
+
+      const existingMap = new Map(state.importedQuestions.map(item => [item.id, item]));
+      existingMap.set(q.id, q);
+      state.importedQuestions = Array.from(existingMap.values());
+      await persistImportedQuestions();
+
+      closeAdminEditModal();
+      renderAdminAuditTable();
+      showToast('✓ Question updated & verified');
+    }
+
+    async function deleteAdminQuestion(qId) {
+      state.importedQuestions = state.importedQuestions.filter(q => q.id !== qId);
+      await persistImportedQuestions();
+      renderAdminAuditTable();
+      showToast('Question removed from local bank');
+    }
+
+    async function exportStaticDataZip() {
+      if (!window.JSZip) {
+        showToast('JSZip library not loaded');
+        return;
+      }
+      const zip = new JSZip();
+      const dataFolder = zip.folder('data');
+      const all = getAllQuestions();
+      const byBranch = {};
+      all.forEach(q => {
+        byBranch[q.branch] = byBranch[q.branch] || [];
+        byBranch[q.branch].push(q);
+      });
+
+      const manifest = { updatedAt: new Date().toISOString(), totalQuestions: all.length, branches: {} };
+      Object.entries(byBranch).forEach(([branch, list]) => {
+        dataFolder.file(`${branch}.json`, JSON.stringify(list, null, 2));
+        manifest.branches[branch] = list.length;
+      });
+      dataFolder.file('manifest.json', JSON.stringify(manifest, null, 2));
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'gateforge-static-data.zip';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('⬇ Downloaded gateforge-static-data.zip! Unzip into your site root to deploy.');
+    }
+
+    function toggleGithubPublisher() {
+      document.getElementById('github-publisher-box').classList.toggle('hidden');
+    }
+
+    async function pushBankToGitHub() {
+      const repo = document.getElementById('gh-repo').value.trim();
+      const branch = document.getElementById('gh-branch').value.trim() || 'main';
+      const token = document.getElementById('gh-token').value.trim();
+
+      if (!repo || !token) {
+        showToast('Enter GitHub owner/repo and Personal Access Token');
+        return;
+      }
+
+      localStorage.setItem('gateforge_gh_repo', repo);
+      localStorage.setItem('gateforge_gh_branch', branch);
+      localStorage.setItem('gateforge_gh_token', token);
+
+      const all = getAllQuestions();
+      const byBranch = {};
+      all.forEach(q => {
+        byBranch[q.branch] = byBranch[q.branch] || [];
+        byBranch[q.branch].push(q);
+      });
+
+      showToast('Pushing updated JSON files to GitHub...');
+      try {
+        for (const [bCode, list] of Object.entries(byBranch)) {
+          const path = `data/${bCode}.json`;
+          const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+          let sha = undefined;
+          const getRes = await fetch(`${apiUrl}?ref=${branch}`, {
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+          }
+
+          const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(list, null, 2))));
+          await fetch(apiUrl, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Update GATE ${bCode} PYQs (${list.length} questions) via GATEForge Admin`,
+              content: contentB64,
+              branch,
+              sha
+            })
+          });
+        }
+        showToast('✓ Live bank pushed to GitHub! Cloudflare/GitHub Pages will auto-deploy in ~15s.');
+      } catch (err) {
+        showToast('✕ GitHub push failed — check repo name & token permissions');
+      }
+    }
+
+    function openDiagramLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      const lb = document.getElementById('diagram-lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeDiagramLightbox() {
+      const lb = document.getElementById('diagram-lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-notification');
+      const text = document.getElementById('toast-text');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+          e.preventDefault();
+          navigateSection('admin');
+          return;
+        }
+        if (!state.settings.keyboardShortcuts || state.activeSection !== 'workspace') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          const letters = ['A', 'B', 'C', 'D'];
+          selectOption(letters[parseInt(e.key, 10) - 1]);
+        } else if (e.key === 'ArrowRight') {
+          nextQuestion();
+        } else if (e.key === 'ArrowLeft') {
+          prevQuestion();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
